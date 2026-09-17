@@ -10,13 +10,26 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as CompanyRouteImport } from './routes/company'
+import { Route as DemoRouteImport } from './routes/demo'
 import { Route as ModulesRouteImport } from './routes/modules'
 import { Route as ProductRouteImport } from './routes/product'
+import { Route as TrustRouteImport } from './routes/trust'
 import { Route as WorkRouteImport } from './routes/work'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CompanyRoute = CompanyRouteImport.update({
+  id: '/company',
+  path: '/company',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DemoRoute = DemoRouteImport.update({
+  id: '/demo',
+  path: '/demo',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ModulesRoute = ModulesRouteImport.update({
@@ -29,6 +42,11 @@ const ProductRoute = ProductRouteImport.update({
   path: '/product',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TrustRoute = TrustRouteImport.update({
+  id: '/trust',
+  path: '/trust',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const WorkRoute = WorkRouteImport.update({
   id: '/work',
   path: '/work',
@@ -37,35 +55,56 @@ const WorkRoute = WorkRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/company': typeof CompanyRoute
+  '/demo': typeof DemoRoute
   '/modules': typeof ModulesRoute
   '/product': typeof ProductRoute
+  '/trust': typeof TrustRoute
   '/work': typeof WorkRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/company': typeof CompanyRoute
+  '/demo': typeof DemoRoute
   '/modules': typeof ModulesRoute
   '/product': typeof ProductRoute
+  '/trust': typeof TrustRoute
   '/work': typeof WorkRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/company': typeof CompanyRoute
+  '/demo': typeof DemoRoute
   '/modules': typeof ModulesRoute
   '/product': typeof ProductRoute
+  '/trust': typeof TrustRoute
   '/work': typeof WorkRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/modules' | '/product' | '/work'
+  fullPaths:
+    '/' | '/company' | '/demo' | '/modules' | '/product' | '/trust' | '/work'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/modules' | '/product' | '/work'
-  id: '__root__' | '/' | '/modules' | '/product' | '/work'
+  to: '/' | '/company' | '/demo' | '/modules' | '/product' | '/trust' | '/work'
+  id:
+    | '__root__'
+    | '/'
+    | '/company'
+    | '/demo'
+    | '/modules'
+    | '/product'
+    | '/trust'
+    | '/work'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  CompanyRoute: typeof CompanyRoute
+  DemoRoute: typeof DemoRoute
   ModulesRoute: typeof ModulesRoute
   ProductRoute: typeof ProductRoute
+  TrustRoute: typeof TrustRoute
   WorkRoute: typeof WorkRoute
 }
 
@@ -76,6 +115,20 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/company': {
+      id: '/company'
+      path: '/company'
+      fullPath: '/company'
+      preLoaderRoute: typeof CompanyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/demo': {
+      id: '/demo'
+      path: '/demo'
+      fullPath: '/demo'
+      preLoaderRoute: typeof DemoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/modules': {
@@ -92,6 +145,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProductRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/trust': {
+      id: '/trust'
+      path: '/trust'
+      fullPath: '/trust'
+      preLoaderRoute: typeof TrustRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/work': {
       id: '/work'
       path: '/work'
@@ -104,8 +164,11 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  CompanyRoute: CompanyRoute,
+  DemoRoute: DemoRoute,
   ModulesRoute: ModulesRoute,
   ProductRoute: ProductRoute,
+  TrustRoute: TrustRoute,
   WorkRoute: WorkRoute,
 }
 export const routeTree = rootRouteImport
