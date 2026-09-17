@@ -1,24 +1,16 @@
-import { createFileRoute } from "@tanstack/react-router";
-
-// No head() here: the home route inherits title/description/og/twitter from
-// __root.tsx, and ships no og:image so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
-export const Route = createFileRoute("/")({
-  component: Index,
-});
-
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
-  return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
-  );
-}
+import { createFileRoute,Link } from "@tanstack/react-router";
+import { Button } from "@/components/ui/button";
+import { ArrowLink, NMark } from "@/components/nenodoc/brand";
+import { GreenClose } from "@/components/nenodoc/site-shell";
+import { ProductPanel } from "@/components/nenodoc/product-panel";
+export const Route=createFileRoute("/")({head:()=>({meta:[{title:"Nenodoc — The memory exists."},{name:"description",content:"One intelligence layer over archives and live files. Answers with sources. Approved by people. Hosted in-country."},{property:"og:title",content:"Nenodoc — The memory exists."},{property:"og:description",content:"One intelligence layer over archives and live files. Answers with sources. Approved by people. Hosted in-country."},{property:"og:type",content:"website"},{name:"twitter:card",content:"summary_large_image"}]}),component:Home});
+const modules=["Records & archive intelligence","Analytics & smart dashboards","Compliance & reporting","Finance & loan origination","Knowledge as a service"];
+function Home(){return <>
+<section className="site-container grid items-center gap-12 py-14 lg:min-h-[calc(100vh-4.5rem)] lg:grid-cols-[.88fr_1.12fr] lg:py-20"><div><p className="eyebrow">Sovereign document intelligence · Kigali</p><h1 className="mt-6 text-5xl font-bold leading-[.94] md:text-7xl">The memory exists.<br/><span className="text-primary">Nenodoc puts it to work.</span></h1><p className="mt-7 max-w-xl text-lg leading-relaxed text-muted-foreground">One intelligence layer over archives and live files. Answers with sources. Approved by people. Hosted in-country.</p><div className="mt-9 flex flex-wrap gap-3"><Button asChild size="lg"><Link to="/demo">See it on your records <span>↗</span></Link></Button><Button asChild variant="outline" size="lg"><a href="#live-answer">See a live answer ↓</a></Button></div></div><ProductPanel/></section>
+<section className="border-y border-primary/15"><div className="site-container grid md:grid-cols-3">{[["01 · The past","Digitised archives","Scans, handwriting, audio, video."],["02 · The present","Born-digital content","Emails, reports, systems."],["03 · One layer","Reads. Connects. Reasons. Cites.",""]].map(([e,t,b],i)=><div key={t} className={`py-10 md:px-8 ${i>0?"border-t border-primary/15 md:border-l md:border-t-0":""}`}><p className="eyebrow">{e}</p><h2 className="mt-4 text-2xl font-bold">{t}</h2><p className="mt-3 text-sm text-muted-foreground">{b}</p></div>)}</div><p className="site-container border-t border-primary/15 py-5 font-serif text-lg">Digitisation preserved the past. Nenodoc makes past and present answer together.</p></section>
+<section className="bg-primary text-primary-foreground"><div className="site-container grid grid-cols-2 divide-x divide-primary-foreground/20 md:grid-cols-5">{["100M+ pages","50,000+ hours AV","15+ years","EN + FR","In-country"].map(x=><div className="px-3 py-8 text-center font-mono text-xs font-medium" key={x}>{x}</div>)}</div></section>
+<section className="site-container py-18 md:py-24"><p className="eyebrow">Operational proof</p><div className="mt-8 grid border-t border-primary/20 md:grid-cols-2">{[["Ministry of Foreign Affairs","Live"],["Financial institutions","Launched"],["Ministry of Trade and Industry","In development"],["Rwanda Development Board","In development"]].map(([a,b])=><div className="flex justify-between border-b border-primary/20 py-5 md:px-4" key={a}><span className="font-bold">{a}</span><span className={b==="Live"?"text-secondary":"text-muted-foreground"}>{b}</span></div>)}</div></section>
+<section className="bg-muted"><div className="site-container py-18 md:py-24"><p className="eyebrow">What changes</p><div className="mt-8 divide-y divide-primary/15 border-y border-primary/15">{["A question that used to take days is answered with sources in minutes.","Regulatory submissions leave with an approval trail, not a slide.","Credit files can be read end to end, not sampled.","Other systems query the same layer by API. Data stays sovereign."].map((x,i)=><div key={x} className="grid gap-4 py-6 md:grid-cols-[4rem_1fr]"><span className="font-mono text-xs text-secondary">0{i+1}</span><p className="text-xl font-semibold md:text-2xl">{x}</p></div>)}</div></div></section>
+<section className="site-container py-18 md:py-24"><p className="eyebrow">Five modules · One core</p><h2 className="mt-5 text-4xl font-bold md:text-6xl">One core. Five ways to use it.</h2><div className="mt-12 grid border-l border-t border-primary/20 md:grid-cols-2 lg:grid-cols-5">{modules.map((x,i)=><Link to="/modules" hash={(["records","dashboards","compliance","finance","api"] as const)[i]} key={x} className="group min-h-56 border-b border-r border-primary/20 p-6 hover:bg-primary hover:text-primary-foreground"><span className="font-mono text-xs text-secondary">0{i+1}</span><h3 className="mt-14 text-xl font-bold leading-tight">{x}</h3><span className="mt-5 block">↗</span></Link>)}</div><div className="bg-primary px-5 py-6 font-mono text-xs text-primary-foreground md:text-center">Nenodoc Core · SaaS or self-hosted · archives + born-digital · English & French · RAG & API</div></section>
+<section className="border-y border-primary/15"><div className="site-container grid py-16 md:grid-cols-3 md:divide-x md:divide-primary/15"><div className="py-4 md:px-8"><span className="font-serif text-5xl">neno</span><p className="mt-2 text-muted-foreground">a word</p></div><div className="py-4 md:px-8"><span className="font-serif text-5xl">doc</span><p className="mt-2 text-muted-foreground">the document it was written on</p></div><div className="py-4 md:px-8"><span className="font-serif text-5xl text-primary">nenodoc</span><p className="mt-2 text-muted-foreground">keep both, and put them to work</p></div></div></section>
+<section className="site-container py-18 md:py-24"><p className="eyebrow">Built from practice</p><h2 className="mt-5 max-w-2xl text-4xl font-bold">Designed around the realities of institutional records.</h2><div className="mt-12 grid gap-px bg-primary/20 md:grid-cols-2">{[["Sensitive records stay in-country.","Multi-tenant SaaS or fully self-hosted."],["Knowledge lives in old files and new ones at once.","One corpus."],["Records mix English and French, often on one page.","Bilingual OCR and search."],["A wrong answer on an official record has consequences.","AI proposes. People approve. Every answer cites its source."]].map(([a,b])=><div className="bg-background p-7 md:p-9" key={a}><NMark/><p className="mt-8 text-lg font-bold">{a}</p><p className="mt-3 font-serif text-xl text-primary">→ {b}</p></div>)}</div></section><GreenClose/></>}
