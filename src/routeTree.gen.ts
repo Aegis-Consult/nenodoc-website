@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CompanyRouteImport } from './routes/company'
 import { Route as DemoRouteImport } from './routes/demo'
+import { Route as InquiriesRouteImport } from './routes/inquiries'
 import { Route as ModulesRouteImport } from './routes/modules'
 import { Route as ProductRouteImport } from './routes/product'
 import { Route as TrustRouteImport } from './routes/trust'
@@ -30,6 +31,11 @@ const CompanyRoute = CompanyRouteImport.update({
 const DemoRoute = DemoRouteImport.update({
   id: '/demo',
   path: '/demo',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InquiriesRoute = InquiriesRouteImport.update({
+  id: '/inquiries',
+  path: '/inquiries',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ModulesRoute = ModulesRouteImport.update({
@@ -57,6 +63,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/company': typeof CompanyRoute
   '/demo': typeof DemoRoute
+  '/inquiries': typeof InquiriesRoute
   '/modules': typeof ModulesRoute
   '/product': typeof ProductRoute
   '/trust': typeof TrustRoute
@@ -66,6 +73,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/company': typeof CompanyRoute
   '/demo': typeof DemoRoute
+  '/inquiries': typeof InquiriesRoute
   '/modules': typeof ModulesRoute
   '/product': typeof ProductRoute
   '/trust': typeof TrustRoute
@@ -76,6 +84,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/company': typeof CompanyRoute
   '/demo': typeof DemoRoute
+  '/inquiries': typeof InquiriesRoute
   '/modules': typeof ModulesRoute
   '/product': typeof ProductRoute
   '/trust': typeof TrustRoute
@@ -84,14 +93,30 @@ export interface FileRoutesById {
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/company' | '/demo' | '/modules' | '/product' | '/trust' | '/work'
+    | '/'
+    | '/company'
+    | '/demo'
+    | '/inquiries'
+    | '/modules'
+    | '/product'
+    | '/trust'
+    | '/work'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/company' | '/demo' | '/modules' | '/product' | '/trust' | '/work'
+  to:
+    | '/'
+    | '/company'
+    | '/demo'
+    | '/inquiries'
+    | '/modules'
+    | '/product'
+    | '/trust'
+    | '/work'
   id:
     | '__root__'
     | '/'
     | '/company'
     | '/demo'
+    | '/inquiries'
     | '/modules'
     | '/product'
     | '/trust'
@@ -102,6 +127,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CompanyRoute: typeof CompanyRoute
   DemoRoute: typeof DemoRoute
+  InquiriesRoute: typeof InquiriesRoute
   ModulesRoute: typeof ModulesRoute
   ProductRoute: typeof ProductRoute
   TrustRoute: typeof TrustRoute
@@ -129,6 +155,13 @@ declare module '@tanstack/react-router' {
       path: '/demo'
       fullPath: '/demo'
       preLoaderRoute: typeof DemoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/inquiries': {
+      id: '/inquiries'
+      path: '/inquiries'
+      fullPath: '/inquiries'
+      preLoaderRoute: typeof InquiriesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/modules': {
@@ -166,6 +199,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CompanyRoute: CompanyRoute,
   DemoRoute: DemoRoute,
+  InquiriesRoute: InquiriesRoute,
   ModulesRoute: ModulesRoute,
   ProductRoute: ProductRoute,
   TrustRoute: TrustRoute,

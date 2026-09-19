@@ -8,3 +8,8 @@
 - [x] Make Record answer fully client-side and apply requested copy/visual cleanup
 - [x] Audit follow-up pack and close remaining sample interaction gaps
 - [x] Check screen layouts and verify Home, Compliance, and Demo
+
+- [x] Save demo inquiries with private authorized access
+- [ ] Enable Aegis email notifications — waiting for sender domain verification
+- [x] Verify saved inquiry and signed-out access; no preview runtime errors
+- [ ] Verify authorized inbox access — requires Yves to sign in
