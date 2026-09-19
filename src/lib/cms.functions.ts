@@ -193,3 +193,15 @@ export const listAudit = createServerFn({ method: 'GET' }).middleware([requireSu
   const { data } = await db.from('cms_audit').select('*').order('created_at', { ascending: false }).limit(200);
   return data ?? [];
 });
+
+export const getProposedContent = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator(z.object({ pageSlug: z.string().trim().min(1).max(60) })).handler(async ({ context, data }) => {
+  const { db } = await staff(context.userId, ['admin', 'approver', 'editor']);
+  const { data: rows } = await db.from('cms_blocks').select('page_slug,section,field,value_en,value_fr,proposed_en,proposed_fr,proposal_state,hidden').eq('archived', false).eq('hidden', false);
+  return (rows ?? []).map(row => ({
+    page_slug: row.page_slug,
+    section: row.section,
+    field: row.field,
+    value_en: (row.page_slug === data.pageSlug && row.proposal_state === 'proposed' ? row.proposed_en : null) ?? row.value_en,
+    value_fr: (row.page_slug === data.pageSlug && row.proposal_state === 'proposed' ? row.proposed_fr : null) ?? row.value_fr,
+  })) as ContentRow[];
+});
