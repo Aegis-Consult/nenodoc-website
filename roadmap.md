@@ -5,3 +5,4 @@
 - [x] Validate interactions, routes, metadata, and responsive layouts
 
 - [x] Refine responsive behavior for Home, Modules Compliance, and Demo
+- [ ] Make Record answer fully client-side and apply requested copy/visual cleanup
