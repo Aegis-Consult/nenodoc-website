@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link } from "@tanstack/react-router";
-import { ChevronDown, Send } from "lucide-react";
+import { ChevronDown, RotateCcw, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { NMark } from "./brand";
 
@@ -104,6 +104,10 @@ export function ProductPanel({ compact = false, initial = 0, ids = homeIds, foot
     at(250, 1); at(550, 2); at(610, 3); at(1150, 4);
   };
   const changeLanguage = (next: Language) => { clearTimers(); setLanguage(next); setQuery(null); setDemoMessage(false); setPhase(4); };
+  const replay = () => {
+    setActive(initial); setQuery(null); setApproved((list[initial] ?? list[0])?.id === "lexicon");
+    play(1);
+  };
   if (!record) return null;
   const copy = record.copy[language];
   const extra = extras[record.id];
