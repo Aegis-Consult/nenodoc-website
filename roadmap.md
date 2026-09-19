@@ -11,4 +11,5 @@
 
 - [x] Save demo inquiries with private authorized access
 - [ ] Enable Aegis email notifications — waiting for sender domain verification
-- [ ] Verify saved inquiries and private access
+- [x] Verify saved inquiry and signed-out access; no preview runtime errors
+- [ ] Verify authorized inbox access — requires Yves to sign in
