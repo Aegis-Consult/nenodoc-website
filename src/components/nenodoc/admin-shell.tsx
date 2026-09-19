@@ -44,7 +44,7 @@ export function AdminShell({ title, children, require: required }: { title: stri
           </div>
         </div>
         <nav aria-label="Administration" className="site-container flex flex-wrap gap-5 pb-3 text-sm font-bold">
-          {[["Overview", "/admin"], ["Users", "/admin/users"], ["Pages", "/admin/pages"], ["Approval queue", "/admin/queue"], ["Editor", "/editor"]].map(([l, t]) => (
+          {([["Overview", "/admin"], ["Users", "/admin/users"], ["Pages", "/admin/pages"], ["Approval queue", "/admin/queue"], ["Editor", "/editor"]] as const).map(([l, t]) => (
             <Link key={t} to={t} activeOptions={{ exact: t === "/admin" }} activeProps={{ className: "text-primary" }} className="flex min-h-11 items-center text-foreground/70 lg:min-h-0 lg:hover:text-primary">{l}</Link>
           ))}
         </nav>
