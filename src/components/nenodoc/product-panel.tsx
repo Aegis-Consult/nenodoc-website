@@ -38,6 +38,16 @@ export const panelScripts: Record<string, PanelScript> = {
 };
 
 const homeIds = ["meeting", "letter", "filing", "desk"];
+
+type Extra = { kind: "steps" | "rows" | "checklist" | "flags" | "term"; items: Record<Language, string[]>; missing?: number[] };
+const extras: Record<string, Extra> = {
+  letter: { kind: "steps", items: { EN: ["Registered", "Assigned", "Draft unsent"], FR: ["Enregistrée", "Attribuée", "Projet non envoyé"] } },
+  agreements: { kind: "rows", items: { EN: ["Framework agreement · renewal opens May · owner on register", "Service contract · expires August · owner on register", "Addendum 2024 · unsigned · no owner"], FR: ["Accord-cadre · renouvellement en mai · responsable au registre", "Contrat de service · expire en août · responsable au registre", "Avenant 2024 · non signé · sans responsable"] } },
+  filing: { kind: "checklist", missing: [1, 2, 3], items: { EN: ["Registration steps confirmed · art. x", "Proof of premises", "Sector form", "Fee receipt"], FR: ["Étapes d’enregistrement confirmées · art. x", "Preuve des locaux", "Formulaire sectoriel", "Reçu des frais"] } },
+  desk: { kind: "flags", items: { EN: ["Proof of premises missing · sector circular s.3", "Fee receipt missing · fee schedule", "Sector form unsigned · form checklist"], FR: ["Preuve des locaux absente · circulaire s.3", "Reçu des frais absent · barème", "Formulaire sectoriel non signé · liste du formulaire"] } },
+  lexicon: { kind: "term", items: { EN: ["Approved term · bilingual entry on the terminology register"], FR: ["Terme approuvé · entrée bilingue au registre terminologique"] } },
+};
+
 const normalize = (value: string) => value.toLocaleLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
 const findMatch = (value: string, list: PanelScript[], language: Language) => {
   const query = normalize(value);
@@ -58,6 +68,11 @@ const findMatch = (value: string, list: PanelScript[], language: Language) => {
   return best && (best.exact || (best.hits >= 2 && best.score >= 0.6)) ? best.index : undefined;
 };
 
+const splitAnswer = (text: string): [string, string] => {
+  const match = /^(.*?[.!?])\s+(.*)$/s.exec(text);
+  return match && match[2] ? [match[1] ?? text, match[2]] : [text, ""];
+};
+
 export function ProductPanel({ compact = false, initial = 0, ids = homeIds, footer = "Sample on typical files.", footerCta = true }: { compact?: boolean; initial?: number; ids?: string[]; footer?: string | undefined; footerCta?: boolean }) {
   const list = ids.map((id) => panelScripts[id]).filter((item): item is PanelScript => Boolean(item));
   const [active, setActive] = useState(initial);
@@ -65,41 +80,73 @@ export function ProductPanel({ compact = false, initial = 0, ids = homeIds, foot
   const [approved, setApproved] = useState(false);
   const [source, setSource] = useState<number | null>(null);
   const [query, setQuery] = useState<string | null>(null);
-  const [reading, setReading] = useState(false);
+  const [phase, setPhase] = useState(4);
+  const [sendPulse, setSendPulse] = useState(false);
   const [demoMessage, setDemoMessage] = useState(false);
   const answerRef = useRef<HTMLDivElement>(null);
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
+  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const clearTimers = () => { timers.current.forEach(clearTimeout); timers.current = []; };
+  useEffect(() => () => clearTimers(), []);
   useEffect(() => {
     const close = (event: KeyboardEvent) => { if (event.key === "Escape") setSource(null); };
     window.addEventListener("keydown", close);
     return () => window.removeEventListener("keydown", close);
   }, []);
-  const cancelReading = () => { if (timer.current) clearTimeout(timer.current); setReading(false); };
-  const changeLanguage = (next: Language) => { cancelReading(); setLanguage(next); setQuery(null); setDemoMessage(false); };
+
   const record = list[active] ?? list[0];
+  const play = (speed = 1) => {
+    clearTimers();
+    setSource(null); setDemoMessage(false);
+    const reduced = typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) { setPhase(4); return; }
+    setPhase(0);
+    const at = (ms: number, next: number) => timers.current.push(setTimeout(() => setPhase(next), ms * speed));
+    at(250, 1); at(550, 2); at(610, 3); at(1150, 4);
+  };
+  const changeLanguage = (next: Language) => { clearTimers(); setLanguage(next); setQuery(null); setDemoMessage(false); setPhase(4); };
   if (!record) return null;
   const copy = record.copy[language];
-  const choose = (index: number) => { cancelReading(); setActive(index); setQuery(null); setSource(null); setApproved(false); setDemoMessage(false); answerRef.current?.scrollIntoView({ behavior: "instant", block: "nearest" }); };
+  const extra = extras[record.id];
+  const [blockOne, blockTwo] = splitAnswer(copy.a);
+  const choose = (index: number) => {
+    setActive(index); setQuery(null); setApproved(list[index]?.id === "lexicon");
+    play(1.3);
+    answerRef.current?.scrollIntoView({ behavior: "instant", block: "nearest" });
+  };
   const submit = (event?: FormEvent) => {
     event?.preventDefault();
     const match = findMatch(query ?? copy.q, list, language);
-    setSource(null); setApproved(false); setDemoMessage(false); setReading(true);
-    if (timer.current) clearTimeout(timer.current);
-    timer.current = setTimeout(() => {
-      setReading(false);
-      if (match === undefined) setDemoMessage(true);
-      else { setActive(match); setQuery(list[match]?.copy[language].q ?? ""); }
-    }, 400);
+    setSendPulse(true);
+    timers.current.push(setTimeout(() => setSendPulse(false), 300));
+    if (match === undefined) { clearTimers(); setSource(null); setPhase(4); setDemoMessage(true); return; }
+    setActive(match); setQuery(list[match]?.copy[language].q ?? ""); setApproved(list[match]?.id === "lexicon");
+    play(1);
   };
+
+  const extraRows = extra ? extra.items[language] : [];
+  const renderExtra = () => {
+    if (!extra || phase < 2) return null;
+    if (extra.kind === "steps") return <div className="mt-4 flex flex-wrap items-center gap-2 font-mono text-[10px] uppercase text-primary">{extraRows.map((step, index) => <span key={step} className="animate-in fade-in-0 slide-in-from-bottom-1 duration-200 inline-flex items-center gap-2" style={{ animationDelay: `${index * 60}ms` }}>{index > 0 && <span className="text-border">→</span>}<span className="rounded-full border border-primary/20 px-2 py-1">{step}</span></span>)}</div>;
+    return <ul className="mt-4 space-y-1.5 font-mono text-[11px] leading-relaxed text-foreground/80">{extraRows.map((row, index) => <li key={row} className="animate-in fade-in-0 slide-in-from-bottom-1 duration-200 flex gap-2" style={{ animationDelay: `${index * 60}ms` }}><span className={extra.kind === "flags" || (extra.kind === "checklist" && extra.missing?.includes(index)) ? "text-secondary" : "text-primary"}>{extra.kind === "checklist" && !extra.missing?.includes(index) ? "✓" : extra.kind === "term" ? "·" : "—"}</span><span>{row}</span></li>)}</ul>;
+  };
+
   return <div id="live-answer" className="overflow-hidden rounded-lg border border-primary/20 bg-card shadow-panel">
     <div className="flex items-center justify-between border-b border-primary/10 px-5 py-4"><div className="flex items-center gap-2"><NMark /><span className="text-sm font-bold">Record answer</span></div><div className="flex items-center font-mono text-[11px]" aria-label="Answer language"><Button variant="ghost" type="button" onClick={() => changeLanguage("EN")} className={`min-h-11 min-w-11 ${language === "EN" ? "text-primary" : "text-muted-foreground"}`}>EN</Button><span className="text-border">|</span><Button variant="ghost" type="button" onClick={() => changeLanguage("FR")} className={`min-h-11 min-w-11 ${language === "FR" ? "text-primary" : "text-muted-foreground"}`}>FR</Button></div></div>
     <div className={`${compact ? "p-5" : "p-5 md:p-7"} pb-9 md:pb-10`}>
       <div className="flex gap-2 overflow-x-auto pb-2">{list.map((item, index) => <Button variant="ghost" type="button" key={item.id} onClick={() => choose(index)} className={`min-h-11 shrink-0 rounded-full border px-3 text-xs font-bold transition-colors ${active === index ? "border-primary bg-primary text-primary-foreground" : "border-primary/15 bg-background text-muted-foreground lg:hover:border-primary/40"}`}>{item.label[language]}</Button>)}</div>
-      <form onSubmit={submit} className="mt-5 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-md border border-primary/15 bg-background p-3"><input value={query ?? copy.q} onChange={(event) => setQuery(event.target.value)} placeholder={copy.q} aria-label="Ask about the sample file" className="min-h-11 min-w-0 bg-transparent text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring placeholder:text-foreground/80" /><Button type="submit" size="icon" className="shrink-0 bg-primary text-primary-foreground lg:hover:bg-primary/90" aria-label="Ask"><Send /></Button></form>
-      <div ref={answerRef} className="mt-6 min-h-32" aria-live="polite">{reading ? <p className="font-serif text-xl text-primary">Reading the file…</p> : demoMessage ? <p className="font-serif text-xl leading-relaxed text-foreground">This public demo only runs sample files. Ask one of the questions on the pills, or <Link to="/demo" className="text-primary underline decoration-secondary underline-offset-4">see it on your records.</Link></p> : <><p className="font-mono text-[10px] uppercase text-muted-foreground">Answer · {copy.sources.length} sources</p><p className={`mt-3 font-serif leading-relaxed text-foreground ${compact ? "text-lg" : "text-xl md:text-2xl"}`}>{copy.a}</p></>}</div>
-      {!reading && !demoMessage && <><div className="mt-6 flex gap-2 overflow-x-auto pb-1 lg:flex-wrap">{copy.sources.map(([name], index) => <Button variant="ghost" type="button" key={name} onClick={() => setSource(source === index ? null : index)} aria-expanded={source === index} className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-md border border-primary/15 bg-background px-3 font-mono text-[10px] text-primary lg:hover:border-primary/40"><NMark className="size-4" />{name}<ChevronDown className={`size-3 transition-transform ${source === index ? "rotate-180" : ""}`} /></Button>)}</div>{source !== null && <div className="mt-3 border-l-2 border-secondary bg-secondary/5 p-4 font-mono text-xs leading-relaxed text-foreground/75"><p className="line-clamp-2">{copy.sources[source]?.[1]}</p></div>}</>}
-      {!reading && !demoMessage && <div className="mt-7 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-t border-primary/10 pt-5"><div className="min-w-0"><span className={`inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-bold ${approved ? "bg-primary text-primary-foreground" : "bg-secondary/10 text-secondary"}`}>{approved && <NMark className="size-4" />}{approved ? (language === "EN" ? "Approved" : "Approuvé") : (language === "EN" ? "Proposed" : "Proposé")}</span>{record.statusNote && !approved && <p className="mt-2 font-mono text-[10px] text-muted-foreground">{record.statusNote[language]}</p>}</div><Button variant={approved ? "outline" : "default"} className={approved ? "shrink-0" : "shrink-0 bg-primary text-primary-foreground lg:hover:bg-primary/90"} onClick={() => setApproved(!approved)}>{approved ? (language === "EN" ? "Approved" : "Approuvé") : (language === "EN" ? "Approve answer" : "Approuver")}</Button></div>}
+      <form onSubmit={submit} className="mt-5 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-md border border-primary/15 bg-background p-3"><input value={query ?? copy.q} onChange={(event) => setQuery(event.target.value)} placeholder={copy.q} aria-label="Ask about the sample file" className={`min-h-11 min-w-0 bg-transparent text-sm text-foreground outline-none transition-opacity duration-150 focus-visible:ring-2 focus-visible:ring-ring placeholder:text-foreground/80 ${phase < 2 ? "opacity-60" : "opacity-100"}`} /><Button type="submit" size="icon" className="shrink-0 bg-primary text-primary-foreground lg:hover:bg-primary/90" aria-label="Ask">{sendPulse ? <NMark className="size-4" /> : <Send />}</Button></form>
+      <div ref={answerRef} className="mt-6 min-h-32" aria-live="polite">
+        {demoMessage ? <p className="font-serif text-xl leading-relaxed text-foreground">This public demo only runs sample files. Use a pill, or <Link to="/demo" className="text-primary underline decoration-secondary underline-offset-4">see it on your records.</Link></p> : <>
+          {phase < 1 ? <p className="font-serif text-xl text-primary">Opening the file.</p> : <>
+            <div className="flex gap-2 overflow-x-auto pb-1 lg:flex-wrap">{copy.sources.map(([name], index) => <Button variant="ghost" type="button" key={name} onClick={() => setSource(source === index ? null : index)} aria-expanded={source === index} className="animate-in fade-in-0 slide-in-from-bottom-1 duration-200 inline-flex min-h-11 shrink-0 items-center gap-2 rounded-md border border-primary/15 bg-background px-3 font-mono text-[10px] text-primary lg:hover:border-primary/40" style={{ animationDelay: `${index * 50}ms` }}><NMark className="size-4" />{phase < 2 ? <span className="inline-block h-2 w-16 rounded bg-primary/15" /> : name}<ChevronDown className={`size-3 transition-transform ${source === index ? "rotate-180" : ""}`} /></Button>)}</div>
+            {source !== null && <div className="mt-3 border-l-2 border-secondary bg-secondary/5 p-4 font-mono text-xs leading-relaxed text-foreground/75"><p className="line-clamp-2">{copy.sources[source]?.[1]}</p><p className="mt-2 text-[10px] uppercase text-muted-foreground">{copy.sources[source]?.[0]} · Sample pattern</p></div>}
+            {renderExtra()}
+            {phase >= 2 && <p className={`mt-4 animate-in fade-in-0 duration-200 font-serif leading-relaxed text-foreground ${compact ? "text-base md:text-lg" : "text-lg md:text-2xl"}`}>{blockOne}</p>}
+            {phase >= 3 && blockTwo && <p className={`mt-2 animate-in fade-in-0 duration-200 font-serif leading-relaxed text-foreground ${compact ? "text-base md:text-lg" : "text-lg md:text-2xl"}`}>{blockTwo}</p>}
+          </>}
+        </>}
+      </div>
+      {!demoMessage && phase >= 4 && <div className="mt-7 grid animate-in fade-in-0 duration-200 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-t border-primary/10 pt-5"><div className="min-w-0"><span className={`inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-bold transition-colors duration-200 ${approved ? "bg-primary text-primary-foreground" : "bg-secondary/10 text-secondary"}`}>{approved && <NMark className="size-4" />}{approved ? (language === "EN" ? "Approved" : "Approuvé") : (language === "EN" ? "Proposed" : "Proposé")}</span><p className="mt-2 font-mono text-[10px] text-muted-foreground">{record.statusNote && !approved ? record.statusNote[language] : language === "EN" ? "A person still decides." : "Une personne décide."}</p></div><Button variant={approved ? "outline" : "default"} className={approved ? "shrink-0" : "shrink-0 bg-primary text-primary-foreground lg:hover:bg-primary/90"} onClick={() => setApproved(!approved)}>{approved ? (language === "EN" ? "Approved" : "Approuvé") : (language === "EN" ? "Approve answer" : "Approuver")}</Button></div>}
       <div className="mt-5 border-t border-primary/10 pt-4"><p className="font-mono text-[10px] uppercase text-muted-foreground">{footer}{footerCta && <> · <Link to="/demo" className="inline-flex min-h-11 items-center text-primary">See it on your records</Link></>}</p></div>
     </div>
   </div>;
