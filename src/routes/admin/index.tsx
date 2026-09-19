@@ -15,6 +15,7 @@ function AdminHome() {
   const { data } = useQuery({ queryKey: ["cms-queue"], queryFn: () => queue(), retry: false });
   const pending = data?.length ?? 0;
   const cards = [
+    { title: "Dashboard", body: "Edit the homepage figures, proof line, company and demo copy with a live preview.", to: "/admin/dashboard" as const },
     { title: "Users", body: "People with access, their role and status.", to: "/admin/users" as const },
     { title: "Pages and sections", body: "Public routes, publication state and templates.", to: "/admin/pages" as const },
     { title: `Approval queue${pending ? ` · ${pending}` : ""}`, body: "Proposed copy waiting for a decision.", to: "/admin/queue" as const },
