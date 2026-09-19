@@ -9,4 +9,10 @@ function NotFoundComponent(){return <div className="site-container flex min-h-[7
 function ErrorComponent({error,reset}:{error:Error;reset:()=>void}){const router=useRouter();useEffect(()=>reportLovableError(error,{boundary:"root"}),[error]);return <div className="site-container flex min-h-[70vh] flex-col items-start justify-center"><h1 className="text-4xl font-bold">This record did not load.</h1><Button className="mt-6" onClick={()=>{router.invalidate();reset()}}>Try again</Button></div>}
 export const Route=createRootRouteWithContext<{queryClient:QueryClient}>()({head:()=>({meta:[{charSet:"utf-8"},{name:"viewport",content:"width=device-width, initial-scale=1"},{property:"og:type",content:"website"},{name:"twitter:card",content:"summary_large_image"}],links:[{rel:"stylesheet",href:appCss},{rel:"preconnect",href:"https://fonts.googleapis.com"},{rel:"preconnect",href:"https://fonts.gstatic.com",crossOrigin:"anonymous"},{rel:"stylesheet",href:"https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap"},{rel:"icon",href:"/favicon.png",type:"image/png"}]}),shellComponent:RootShell,component:RootComponent,notFoundComponent:NotFoundComponent,errorComponent:ErrorComponent});
 function RootShell({children}:{children:ReactNode}){return <html lang="en"><head><HeadContent/></head><body>{children}<Scripts/></body></html>}
-function RootComponent(){const{queryClient}=Route.useRouteContext();return <QueryClientProvider client={queryClient}><SiteHeader/><main><Outlet/></main><SiteFooter/></QueryClientProvider>}
+function RootComponent(){
+ const{queryClient}=Route.useRouteContext();
+ const content=Route.useLoaderData();
+ const pathname=useRouterState({select:s=>s.location.pathname});
+ const internal=pathname.startsWith("/admin")||pathname.startsWith("/editor");
+ return <QueryClientProvider client={queryClient}><ContentProvider map={content}>{internal?<Outlet/>:<><SiteHeader/><main><Outlet/></main><SiteFooter/></>}</ContentProvider></QueryClientProvider>;
+}
