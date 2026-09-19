@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link } from "@tanstack/react-router";
-import { ChevronDown, Send } from "lucide-react";
+import { ChevronDown, RotateCcw, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { NMark } from "./brand";
 
@@ -104,6 +104,10 @@ export function ProductPanel({ compact = false, initial = 0, ids = homeIds, foot
     at(250, 1); at(550, 2); at(610, 3); at(1150, 4);
   };
   const changeLanguage = (next: Language) => { clearTimers(); setLanguage(next); setQuery(null); setDemoMessage(false); setPhase(4); };
+  const replay = () => {
+    setActive(initial); setQuery(null); setApproved((list[initial] ?? list[0])?.id === "lexicon");
+    play(1);
+  };
   if (!record) return null;
   const copy = record.copy[language];
   const extra = extras[record.id];
@@ -131,7 +135,7 @@ export function ProductPanel({ compact = false, initial = 0, ids = homeIds, foot
   };
 
   return <div id="live-answer" className="overflow-hidden rounded-lg border border-primary/20 bg-card shadow-panel">
-    <div className="flex items-center justify-between border-b border-primary/10 px-5 py-4"><div className="flex items-center gap-2"><NMark /><span className="text-sm font-bold">Record answer</span></div><div className="flex items-center font-mono text-[11px]" aria-label="Answer language"><Button variant="ghost" type="button" onClick={() => changeLanguage("EN")} className={`min-h-11 min-w-11 ${language === "EN" ? "text-primary" : "text-muted-foreground"}`}>EN</Button><span className="text-border">|</span><Button variant="ghost" type="button" onClick={() => changeLanguage("FR")} className={`min-h-11 min-w-11 ${language === "FR" ? "text-primary" : "text-muted-foreground"}`}>FR</Button></div></div>
+    <div className="flex items-center justify-between border-b border-primary/10 px-5 py-4"><div className="flex items-center gap-2"><NMark /><span className="text-sm font-bold">Record answer</span></div><div className="flex items-center gap-1 font-mono text-[11px]"><Button variant="ghost" type="button" size="icon" onClick={replay} aria-label="Replay demonstration" title="Replay demonstration" className="min-h-11 min-w-11 text-muted-foreground lg:hover:text-primary"><RotateCcw /></Button><div className="flex items-center" aria-label="Answer language"><Button variant="ghost" type="button" onClick={() => changeLanguage("EN")} className={`min-h-11 min-w-11 ${language === "EN" ? "text-primary" : "text-muted-foreground"}`}>EN</Button><span className="text-border">|</span><Button variant="ghost" type="button" onClick={() => changeLanguage("FR")} className={`min-h-11 min-w-11 ${language === "FR" ? "text-primary" : "text-muted-foreground"}`}>FR</Button></div></div></div>
     <div className={`${compact ? "p-5" : "p-5 md:p-7"} pb-9 md:pb-10`}>
       <div className="flex gap-2 overflow-x-auto pb-2">{list.map((item, index) => <Button variant="ghost" type="button" key={item.id} onClick={() => choose(index)} className={`min-h-11 shrink-0 rounded-full border px-3 text-xs font-bold transition-colors ${active === index ? "border-primary bg-primary text-primary-foreground" : "border-primary/15 bg-background text-muted-foreground lg:hover:border-primary/40"}`}>{item.label[language]}</Button>)}</div>
       <form onSubmit={submit} className="mt-5 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-md border border-primary/15 bg-background p-3"><input value={query ?? copy.q} onChange={(event) => setQuery(event.target.value)} placeholder={copy.q} aria-label="Ask about the sample file" className={`min-h-11 min-w-0 bg-transparent text-sm text-foreground outline-none transition-opacity duration-150 focus-visible:ring-2 focus-visible:ring-ring placeholder:text-foreground/80 ${phase < 2 ? "opacity-60" : "opacity-100"}`} /><Button type="submit" size="icon" className="shrink-0 bg-primary text-primary-foreground lg:hover:bg-primary/90" aria-label="Ask">{sendPulse ? <NMark className="size-4" /> : <Send />}</Button></form>
