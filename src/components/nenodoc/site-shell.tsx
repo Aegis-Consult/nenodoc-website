@@ -8,7 +8,7 @@ const nav = [["Product", "/product"], ["Modules", "/modules"], ["Work", "/work"]
 export function SiteHeader() {
  const [open,setOpen]=useState(false); const [lang,setLang]=useState("EN");
  return <header className="sticky top-0 z-50 border-b border-primary/15 bg-background/95 backdrop-blur-sm"><div className="site-container grid h-18 grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-2 md:flex md:justify-between md:gap-5">
-  <Link to="/" aria-label="Nenodoc home" className="shrink-0 p-1"><Logo /></Link>
+  <Link to="/" aria-label="Nenodoc home" className="shrink-0 bg-transparent"><Logo /></Link>
   <nav aria-label="Primary navigation" className="hidden items-center gap-7 lg:flex">{nav.map(([label,to])=><Link key={to} to={to} activeProps={{className:"text-primary"}} className="text-sm font-bold text-foreground/70 lg:hover:text-primary">{label}</Link>)}</nav>
   <div className="hidden items-center gap-4 md:flex"><div className="flex items-center text-xs font-bold" aria-label="Language"><button onClick={()=>setLang("EN")} className={lang==="EN"?"text-primary":"text-muted-foreground"}>EN</button><span className="mx-2 text-border">|</span><button onClick={()=>setLang("FR")} className={lang==="FR"?"text-primary":"text-muted-foreground"}>FR</button></div><Button asChild size="lg"><Link to="/demo">See it on your records <span>↗</span></Link></Button></div>
    <Button asChild size="sm" className="md:hidden"><Link to="/demo">See it on your records</Link></Button>
