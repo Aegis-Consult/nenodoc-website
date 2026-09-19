@@ -17,6 +17,14 @@ import { Route as ModulesRouteImport } from './routes/modules'
 import { Route as ProductRouteImport } from './routes/product'
 import { Route as TrustRouteImport } from './routes/trust'
 import { Route as WorkRouteImport } from './routes/work'
+import { Route as AdminIndexRouteImport } from './routes/admin/index'
+import { Route as AdminLoginRouteImport } from './routes/admin/login'
+import { Route as AdminPagesRouteImport } from './routes/admin/pages'
+import { Route as AdminQueueRouteImport } from './routes/admin/queue'
+import { Route as AdminUsersRouteImport } from './routes/admin/users'
+import { Route as EditorIndexRouteImport } from './routes/editor/index'
+import { Route as EditorPageSlugRouteImport } from './routes/editor/$pageSlug'
+import { Route as AdminPreviewPageSlugRouteImport } from './routes/admin/preview.$pageSlug'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -58,6 +66,46 @@ const WorkRoute = WorkRouteImport.update({
   path: '/work',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminIndexRoute = AdminIndexRouteImport.update({
+  id: '/admin/',
+  path: '/admin/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminLoginRoute = AdminLoginRouteImport.update({
+  id: '/admin/login',
+  path: '/admin/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminPagesRoute = AdminPagesRouteImport.update({
+  id: '/admin/pages',
+  path: '/admin/pages',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminQueueRoute = AdminQueueRouteImport.update({
+  id: '/admin/queue',
+  path: '/admin/queue',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminUsersRoute = AdminUsersRouteImport.update({
+  id: '/admin/users',
+  path: '/admin/users',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EditorIndexRoute = EditorIndexRouteImport.update({
+  id: '/editor/',
+  path: '/editor/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EditorPageSlugRoute = EditorPageSlugRouteImport.update({
+  id: '/editor/$pageSlug',
+  path: '/editor/$pageSlug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminPreviewPageSlugRoute = AdminPreviewPageSlugRouteImport.update({
+  id: '/admin/preview/$pageSlug',
+  path: '/admin/preview/$pageSlug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -68,6 +116,14 @@ export interface FileRoutesByFullPath {
   '/product': typeof ProductRoute
   '/trust': typeof TrustRoute
   '/work': typeof WorkRoute
+  '/admin/login': typeof AdminLoginRoute
+  '/admin/pages': typeof AdminPagesRoute
+  '/admin/queue': typeof AdminQueueRoute
+  '/admin/users': typeof AdminUsersRoute
+  '/editor/$pageSlug': typeof EditorPageSlugRoute
+  '/admin/': typeof AdminIndexRoute
+  '/editor/': typeof EditorIndexRoute
+  '/admin/preview/$pageSlug': typeof AdminPreviewPageSlugRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -78,6 +134,14 @@ export interface FileRoutesByTo {
   '/product': typeof ProductRoute
   '/trust': typeof TrustRoute
   '/work': typeof WorkRoute
+  '/admin/login': typeof AdminLoginRoute
+  '/admin/pages': typeof AdminPagesRoute
+  '/admin/queue': typeof AdminQueueRoute
+  '/admin/users': typeof AdminUsersRoute
+  '/editor/$pageSlug': typeof EditorPageSlugRoute
+  '/admin': typeof AdminIndexRoute
+  '/editor': typeof EditorIndexRoute
+  '/admin/preview/$pageSlug': typeof AdminPreviewPageSlugRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -89,6 +153,14 @@ export interface FileRoutesById {
   '/product': typeof ProductRoute
   '/trust': typeof TrustRoute
   '/work': typeof WorkRoute
+  '/admin/login': typeof AdminLoginRoute
+  '/admin/pages': typeof AdminPagesRoute
+  '/admin/queue': typeof AdminQueueRoute
+  '/admin/users': typeof AdminUsersRoute
+  '/editor/$pageSlug': typeof EditorPageSlugRoute
+  '/admin/': typeof AdminIndexRoute
+  '/editor/': typeof EditorIndexRoute
+  '/admin/preview/$pageSlug': typeof AdminPreviewPageSlugRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -101,6 +173,14 @@ export interface FileRouteTypes {
     | '/product'
     | '/trust'
     | '/work'
+    | '/admin/login'
+    | '/admin/pages'
+    | '/admin/queue'
+    | '/admin/users'
+    | '/editor/$pageSlug'
+    | '/admin/'
+    | '/editor/'
+    | '/admin/preview/$pageSlug'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -111,6 +191,14 @@ export interface FileRouteTypes {
     | '/product'
     | '/trust'
     | '/work'
+    | '/admin/login'
+    | '/admin/pages'
+    | '/admin/queue'
+    | '/admin/users'
+    | '/editor/$pageSlug'
+    | '/admin'
+    | '/editor'
+    | '/admin/preview/$pageSlug'
   id:
     | '__root__'
     | '/'
@@ -121,6 +209,14 @@ export interface FileRouteTypes {
     | '/product'
     | '/trust'
     | '/work'
+    | '/admin/login'
+    | '/admin/pages'
+    | '/admin/queue'
+    | '/admin/users'
+    | '/editor/$pageSlug'
+    | '/admin/'
+    | '/editor/'
+    | '/admin/preview/$pageSlug'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -132,6 +228,14 @@ export interface RootRouteChildren {
   ProductRoute: typeof ProductRoute
   TrustRoute: typeof TrustRoute
   WorkRoute: typeof WorkRoute
+  AdminLoginRoute: typeof AdminLoginRoute
+  AdminPagesRoute: typeof AdminPagesRoute
+  AdminQueueRoute: typeof AdminQueueRoute
+  AdminUsersRoute: typeof AdminUsersRoute
+  EditorPageSlugRoute: typeof EditorPageSlugRoute
+  AdminIndexRoute: typeof AdminIndexRoute
+  EditorIndexRoute: typeof EditorIndexRoute
+  AdminPreviewPageSlugRoute: typeof AdminPreviewPageSlugRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -192,6 +296,62 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WorkRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/': {
+      id: '/admin/'
+      path: '/admin'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/login': {
+      id: '/admin/login'
+      path: '/admin/login'
+      fullPath: '/admin/login'
+      preLoaderRoute: typeof AdminLoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/pages': {
+      id: '/admin/pages'
+      path: '/admin/pages'
+      fullPath: '/admin/pages'
+      preLoaderRoute: typeof AdminPagesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/queue': {
+      id: '/admin/queue'
+      path: '/admin/queue'
+      fullPath: '/admin/queue'
+      preLoaderRoute: typeof AdminQueueRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/users': {
+      id: '/admin/users'
+      path: '/admin/users'
+      fullPath: '/admin/users'
+      preLoaderRoute: typeof AdminUsersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/editor/': {
+      id: '/editor/'
+      path: '/editor'
+      fullPath: '/editor/'
+      preLoaderRoute: typeof EditorIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/editor/$pageSlug': {
+      id: '/editor/$pageSlug'
+      path: '/editor/$pageSlug'
+      fullPath: '/editor/$pageSlug'
+      preLoaderRoute: typeof EditorPageSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/preview/$pageSlug': {
+      id: '/admin/preview/$pageSlug'
+      path: '/admin/preview/$pageSlug'
+      fullPath: '/admin/preview/$pageSlug'
+      preLoaderRoute: typeof AdminPreviewPageSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -204,6 +364,14 @@ const rootRouteChildren: RootRouteChildren = {
   ProductRoute: ProductRoute,
   TrustRoute: TrustRoute,
   WorkRoute: WorkRoute,
+  AdminLoginRoute: AdminLoginRoute,
+  AdminPagesRoute: AdminPagesRoute,
+  AdminQueueRoute: AdminQueueRoute,
+  AdminUsersRoute: AdminUsersRoute,
+  EditorPageSlugRoute: EditorPageSlugRoute,
+  AdminIndexRoute: AdminIndexRoute,
+  EditorIndexRoute: EditorIndexRoute,
+  AdminPreviewPageSlugRoute: AdminPreviewPageSlugRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

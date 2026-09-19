@@ -14,6 +14,185 @@ export type Database = {
   }
   public: {
     Tables: {
+      cms_audit: {
+        Row: {
+          action: string
+          actor: string
+          created_at: string
+          detail: string
+          field: string
+          id: string
+          page_slug: string
+          user_id: string | null
+        }
+        Insert: {
+          action: string
+          actor?: string
+          created_at?: string
+          detail?: string
+          field?: string
+          id?: string
+          page_slug?: string
+          user_id?: string | null
+        }
+        Update: {
+          action?: string
+          actor?: string
+          created_at?: string
+          detail?: string
+          field?: string
+          id?: string
+          page_slug?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      cms_blocks: {
+        Row: {
+          archived: boolean
+          field: string
+          hidden: boolean
+          id: string
+          page_slug: string
+          proposal_note: string
+          proposal_state: string
+          proposed_at: string | null
+          proposed_by: string | null
+          proposed_en: string | null
+          proposed_fr: string | null
+          section: string
+          sort: number
+          updated_at: string
+          updated_by: string | null
+          value_en: string
+          value_fr: string
+        }
+        Insert: {
+          archived?: boolean
+          field: string
+          hidden?: boolean
+          id?: string
+          page_slug: string
+          proposal_note?: string
+          proposal_state?: string
+          proposed_at?: string | null
+          proposed_by?: string | null
+          proposed_en?: string | null
+          proposed_fr?: string | null
+          section: string
+          sort?: number
+          updated_at?: string
+          updated_by?: string | null
+          value_en?: string
+          value_fr?: string
+        }
+        Update: {
+          archived?: boolean
+          field?: string
+          hidden?: boolean
+          id?: string
+          page_slug?: string
+          proposal_note?: string
+          proposal_state?: string
+          proposed_at?: string | null
+          proposed_by?: string | null
+          proposed_en?: string | null
+          proposed_fr?: string | null
+          section?: string
+          sort?: number
+          updated_at?: string
+          updated_by?: string | null
+          value_en?: string
+          value_fr?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cms_blocks_page_slug_fkey"
+            columns: ["page_slug"]
+            isOneToOne: false
+            referencedRelation: "cms_pages"
+            referencedColumns: ["slug"]
+          },
+        ]
+      }
+      cms_pages: {
+        Row: {
+          archived: boolean
+          created_at: string
+          last_approved_at: string | null
+          protected: boolean
+          published: boolean
+          slug: string
+          template: string
+          title: string
+        }
+        Insert: {
+          archived?: boolean
+          created_at?: string
+          last_approved_at?: string | null
+          protected?: boolean
+          published?: boolean
+          slug: string
+          template?: string
+          title: string
+        }
+        Update: {
+          archived?: boolean
+          created_at?: string
+          last_approved_at?: string | null
+          protected?: boolean
+          published?: boolean
+          slug?: string
+          template?: string
+          title?: string
+        }
+        Relationships: []
+      }
+      cms_user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["cms_role"]
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["cms_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["cms_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
+      cms_users: {
+        Row: {
+          active: boolean
+          created_at: string
+          email: string
+          last_seen: string | null
+          name: string
+          user_id: string
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          email: string
+          last_seen?: string | null
+          name?: string
+          user_id: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          email?: string
+          last_seen?: string | null
+          name?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       demo_inquiries: {
         Row: {
           created_at: string
@@ -55,6 +234,23 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      cms_published_content: {
+        Args: never
+        Returns: {
+          field: string
+          page_slug: string
+          section: string
+          value_en: string
+          value_fr: string
+        }[]
+      }
+      has_cms_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["cms_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
       save_demo_inquiry: {
         Args: {
           p_email: string
@@ -70,7 +266,7 @@ export type Database = {
       }
     }
     Enums: {
-      [_ in never]: never
+      cms_role: "admin" | "approver" | "editor"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -197,6 +393,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      cms_role: ["admin", "approver", "editor"],
+    },
   },
 } as const

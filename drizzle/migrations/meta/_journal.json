@@ -8,6 +8,20 @@
       "when": 1789841749917,
       "tag": "0000_demo_inquiries",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1789844066573,
+      "tag": "0001_create_cms",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1789844108965,
+      "tag": "0002_seed_cms_scripts",
+      "breakpoints": true
     }
   ]
 }
