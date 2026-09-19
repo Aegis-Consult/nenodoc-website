@@ -13,3 +13,4 @@
 - [ ] Enable Aegis email notifications — waiting for sender domain verification
 - [x] Verify saved inquiry and signed-out access; no preview runtime errors
 - [ ] Verify authorized inbox access — requires Yves to sign in
+- [ ] Update product pages with official documentation, authentic screenshots, and approved live data — confirm authoritative sources and access first
