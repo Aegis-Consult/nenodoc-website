@@ -6,3 +6,5 @@
 
 - [x] Refine responsive behavior for Home, Modules Compliance, and Demo
 - [x] Make Record answer fully client-side and apply requested copy/visual cleanup
+- [x] Audit follow-up pack and close remaining sample interaction gaps
+- [x] Check screen layouts and verify Home, Compliance, and Demo
