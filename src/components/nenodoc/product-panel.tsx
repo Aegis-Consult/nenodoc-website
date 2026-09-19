@@ -14,7 +14,7 @@ export const panelScripts:Record<string,PanelScript>={
  rules:{id:"rules",label:"Which rules changed?",q:"Which rules changed for this activity in the last year?",a:"Two changes on file since last year: the sector circular was revised in January and the fee schedule in March. Previous versions remain in the corpus, so any file prepared under the old rules can be checked line by line.",sources:[["Sector circular · rev. Jan","Revised circular replaces the previous version; changes marked."],["Fee schedule · rev. Mar","Updated fees apply from March."],["Register · rule history","Both revisions dated and retained with prior versions."]]}
 };
 const homeIds=["meeting","letter","filing","desk"];
-export function ProductPanel({compact=false,initial=0,ids=homeIds,footer="Sample on typical files.",footerCta=true}:{compact?:boolean;initial?:number;ids?:string[];footer?:string;footerCta?:boolean}){
+export function ProductPanel({compact=false,initial=0,ids=homeIds,footer="Sample on typical files.",footerCta=true}:{compact?:boolean|undefined;initial?:number|undefined;ids?:string[]|undefined;footer?:string|undefined;footerCta?:boolean|undefined}){
  const list=ids.map((i)=>panelScripts[i]).filter((x):x is PanelScript=>!!x);
  const [active,setActive]=useState(initial);
  const [approved,setApproved]=useState(false);
