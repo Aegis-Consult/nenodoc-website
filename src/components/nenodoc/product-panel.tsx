@@ -74,7 +74,18 @@ const splitAnswer = (text: string): [string, string] => {
 };
 
 export function ProductPanel({ compact = false, initial = 0, ids = homeIds, footer = "Sample on typical files.", footerCta = true }: { compact?: boolean; initial?: number; ids?: string[]; footer?: string | undefined; footerCta?: boolean }) {
-  const list = ids.map((id) => panelScripts[id]).filter((item): item is PanelScript => Boolean(item));
+  const { map: content } = useContentMap();
+  const list = ids.map((id) => {
+    const base = panelScripts[id];
+    if (!base) return undefined;
+    const q = content[`scripts.${id}.question`];
+    const a = content[`scripts.${id}.answer`];
+    if (!q && !a) return base;
+    return { ...base, copy: {
+      EN: { ...base.copy.EN, q: q?.en || base.copy.EN.q, a: a?.en || base.copy.EN.a },
+      FR: { ...base.copy.FR, q: q?.fr || q?.en || base.copy.FR.q, a: a?.fr || a?.en || base.copy.FR.a },
+    } } as PanelScript;
+  }).filter((item): item is PanelScript => Boolean(item));
   const [active, setActive] = useState(initial);
   const [language, setLanguage] = useState<Language>("EN");
   const [approved, setApproved] = useState(false);
