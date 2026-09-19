@@ -1,7 +1,7 @@
 import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
-const schema=z.object({id:z.string().uuid(),name:z.string().trim().min(1).max(160),institution:z.string().trim().min(1).max(200),role:z.string().trim().max(160),email:z.string().trim().email().max(254),interest:z.enum(['Archive intelligence','Correspondence','Compliance and regulation','Credit files','Knowledge API']),message:z.string().trim().max(5000),website:z.string().max(0)});
+const schema=z.object({id:z.string().uuid(),name:z.string().trim().min(1).max(160),institution:z.string().trim().min(1).max(200),role:z.string().trim().max(160),email:z.string().trim().email().max(254),interest:z.enum(['Archive intelligence','Correspondence','Compliance and regulation','Credit files','Knowledge API','Intelligence API']),message:z.string().trim().max(5000),website:z.string().max(0)});
 export const submitInquiry=createServerFn({method:'POST'}).inputValidator(schema).handler(async({data})=>{
  const {supabaseAdmin}=await import('@/integrations/supabase/client.server');
  const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(data.email.toLowerCase())))).map(x=>x.toString(16).padStart(2,'0')).join('');
