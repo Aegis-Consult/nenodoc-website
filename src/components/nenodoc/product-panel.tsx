@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { ChevronDown, RotateCcw, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { NMark } from "./brand";
+import { useContentMap } from "@/lib/cms-content";
 
 type Language = "EN" | "FR";
 type LocalizedCopy = { q: string; a: string; sources: [string, string][] };
