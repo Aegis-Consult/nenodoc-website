@@ -38,6 +38,16 @@ export const panelScripts: Record<string, PanelScript> = {
 };
 
 const homeIds = ["meeting", "letter", "filing", "desk"];
+
+type Extra = { kind: "steps" | "rows" | "checklist" | "flags" | "term"; items: Record<Language, string[]>; missing?: number[] };
+const extras: Record<string, Extra> = {
+  letter: { kind: "steps", items: { EN: ["Registered", "Assigned", "Draft unsent"], FR: ["Enregistrée", "Attribuée", "Projet non envoyé"] } },
+  agreements: { kind: "rows", items: { EN: ["Framework agreement · renewal opens May · owner on register", "Service contract · expires August · owner on register", "Addendum 2024 · unsigned · no owner"], FR: ["Accord-cadre · renouvellement en mai · responsable au registre", "Contrat de service · expire en août · responsable au registre", "Avenant 2024 · non signé · sans responsable"] } },
+  filing: { kind: "checklist", missing: [1, 2, 3], items: { EN: ["Registration steps confirmed · art. x", "Proof of premises", "Sector form", "Fee receipt"], FR: ["Étapes d’enregistrement confirmées · art. x", "Preuve des locaux", "Formulaire sectoriel", "Reçu des frais"] } },
+  desk: { kind: "flags", items: { EN: ["Proof of premises missing · sector circular s.3", "Fee receipt missing · fee schedule", "Sector form unsigned · form checklist"], FR: ["Preuve des locaux absente · circulaire s.3", "Reçu des frais absent · barème", "Formulaire sectoriel non signé · liste du formulaire"] } },
+  lexicon: { kind: "term", items: { EN: ["Approved term · bilingual entry on the terminology register"], FR: ["Terme approuvé · entrée bilingue au registre terminologique"] } },
+};
+
 const normalize = (value: string) => value.toLocaleLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
 const findMatch = (value: string, list: PanelScript[], language: Language) => {
   const query = normalize(value);
