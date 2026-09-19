@@ -22,6 +22,9 @@ import { Route as AdminLoginRouteImport } from './routes/admin/login'
 import { Route as AdminPagesRouteImport } from './routes/admin/pages'
 import { Route as AdminQueueRouteImport } from './routes/admin/queue'
 import { Route as AdminUsersRouteImport } from './routes/admin/users'
+import { Route as EditorIndexRouteImport } from './routes/editor/index'
+import { Route as EditorPageSlugRouteImport } from './routes/editor/$pageSlug'
+import { Route as AdminPreviewPageSlugRouteImport } from './routes/admin/preview.$pageSlug'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -88,6 +91,21 @@ const AdminUsersRoute = AdminUsersRouteImport.update({
   path: '/admin/users',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EditorIndexRoute = EditorIndexRouteImport.update({
+  id: '/editor/',
+  path: '/editor/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EditorPageSlugRoute = EditorPageSlugRouteImport.update({
+  id: '/editor/$pageSlug',
+  path: '/editor/$pageSlug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminPreviewPageSlugRoute = AdminPreviewPageSlugRouteImport.update({
+  id: '/admin/preview/$pageSlug',
+  path: '/admin/preview/$pageSlug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -102,7 +120,10 @@ export interface FileRoutesByFullPath {
   '/admin/pages': typeof AdminPagesRoute
   '/admin/queue': typeof AdminQueueRoute
   '/admin/users': typeof AdminUsersRoute
+  '/editor/$pageSlug': typeof EditorPageSlugRoute
   '/admin/': typeof AdminIndexRoute
+  '/editor/': typeof EditorIndexRoute
+  '/admin/preview/$pageSlug': typeof AdminPreviewPageSlugRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -117,7 +138,10 @@ export interface FileRoutesByTo {
   '/admin/pages': typeof AdminPagesRoute
   '/admin/queue': typeof AdminQueueRoute
   '/admin/users': typeof AdminUsersRoute
+  '/editor/$pageSlug': typeof EditorPageSlugRoute
   '/admin': typeof AdminIndexRoute
+  '/editor': typeof EditorIndexRoute
+  '/admin/preview/$pageSlug': typeof AdminPreviewPageSlugRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -133,7 +157,10 @@ export interface FileRoutesById {
   '/admin/pages': typeof AdminPagesRoute
   '/admin/queue': typeof AdminQueueRoute
   '/admin/users': typeof AdminUsersRoute
+  '/editor/$pageSlug': typeof EditorPageSlugRoute
   '/admin/': typeof AdminIndexRoute
+  '/editor/': typeof EditorIndexRoute
+  '/admin/preview/$pageSlug': typeof AdminPreviewPageSlugRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -150,7 +177,10 @@ export interface FileRouteTypes {
     | '/admin/pages'
     | '/admin/queue'
     | '/admin/users'
+    | '/editor/$pageSlug'
     | '/admin/'
+    | '/editor/'
+    | '/admin/preview/$pageSlug'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -165,7 +195,10 @@ export interface FileRouteTypes {
     | '/admin/pages'
     | '/admin/queue'
     | '/admin/users'
+    | '/editor/$pageSlug'
     | '/admin'
+    | '/editor'
+    | '/admin/preview/$pageSlug'
   id:
     | '__root__'
     | '/'
@@ -180,7 +213,10 @@ export interface FileRouteTypes {
     | '/admin/pages'
     | '/admin/queue'
     | '/admin/users'
+    | '/editor/$pageSlug'
     | '/admin/'
+    | '/editor/'
+    | '/admin/preview/$pageSlug'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -196,7 +232,10 @@ export interface RootRouteChildren {
   AdminPagesRoute: typeof AdminPagesRoute
   AdminQueueRoute: typeof AdminQueueRoute
   AdminUsersRoute: typeof AdminUsersRoute
+  EditorPageSlugRoute: typeof EditorPageSlugRoute
   AdminIndexRoute: typeof AdminIndexRoute
+  EditorIndexRoute: typeof EditorIndexRoute
+  AdminPreviewPageSlugRoute: typeof AdminPreviewPageSlugRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -292,6 +331,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminUsersRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/editor/': {
+      id: '/editor/'
+      path: '/editor'
+      fullPath: '/editor/'
+      preLoaderRoute: typeof EditorIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/editor/$pageSlug': {
+      id: '/editor/$pageSlug'
+      path: '/editor/$pageSlug'
+      fullPath: '/editor/$pageSlug'
+      preLoaderRoute: typeof EditorPageSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/preview/$pageSlug': {
+      id: '/admin/preview/$pageSlug'
+      path: '/admin/preview/$pageSlug'
+      fullPath: '/admin/preview/$pageSlug'
+      preLoaderRoute: typeof AdminPreviewPageSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -308,7 +368,10 @@ const rootRouteChildren: RootRouteChildren = {
   AdminPagesRoute: AdminPagesRoute,
   AdminQueueRoute: AdminQueueRoute,
   AdminUsersRoute: AdminUsersRoute,
+  EditorPageSlugRoute: EditorPageSlugRoute,
   AdminIndexRoute: AdminIndexRoute,
+  EditorIndexRoute: EditorIndexRoute,
+  AdminPreviewPageSlugRoute: AdminPreviewPageSlugRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
