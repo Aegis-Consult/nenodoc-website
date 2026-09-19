@@ -14,3 +14,4 @@
 - [x] Verify saved inquiry and signed-out access; no preview runtime errors
 - [ ] Verify authorized inbox access — requires Yves to sign in
 - [ ] Update product pages with official documentation, authentic screenshots, and approved live data — confirm authoritative sources and access first
+- [x] Internal CMS: /admin, /admin/users, /admin/pages, /admin/queue, /editor, /editor/:slug, /admin/preview/:slug with Proposed → Approved workflow and audit
