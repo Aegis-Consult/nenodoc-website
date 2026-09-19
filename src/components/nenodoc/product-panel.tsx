@@ -10,7 +10,7 @@ export type PanelScript = {
   id: string;
   label: Record<Language, string>;
   copy: Record<Language, LocalizedCopy>;
-  statusNote?: Record<Language, string>;
+  statusNote?: Record<Language, string> | undefined;
 };
 
 const script = (
@@ -50,7 +50,7 @@ const findMatch = (value: string, list: PanelScript[], language: Language) => {
   }).sort((a, b) => b.score - a.score)[0]?.score ? list.findIndex((item) => item.id === list.map((candidate) => ({ candidate, score: normalize(`${candidate.label[language]} ${candidate.copy[language].q}`).includes(query) || query.includes(normalize(candidate.label[language])) ? 10 : queryWords.filter((word) => normalize(`${candidate.label[language]} ${candidate.copy[language].q}`).includes(word)).length })).sort((a, b) => b.score - a.score)[0]?.candidate.id) : undefined;
 };
 
-export function ProductPanel({ compact = false, initial = 0, ids = homeIds, footer = "Sample on typical files.", footerCta = true }: { compact?: boolean; initial?: number; ids?: string[]; footer?: string; footerCta?: boolean }) {
+export function ProductPanel({ compact = false, initial = 0, ids = homeIds, footer = "Sample on typical files.", footerCta = true }: { compact?: boolean; initial?: number; ids?: string[]; footer?: string | undefined; footerCta?: boolean }) {
   const list = ids.map((id) => panelScripts[id]).filter((item): item is PanelScript => Boolean(item));
   const [active, setActive] = useState(initial);
   const [language, setLanguage] = useState<Language>("EN");
