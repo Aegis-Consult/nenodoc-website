@@ -14,13 +14,60 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      demo_inquiries: {
+        Row: {
+          created_at: string
+          email: string
+          id: string
+          institution: string
+          interest: string
+          message: string
+          name: string
+          request_hash: string
+          role: string
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          id: string
+          institution: string
+          interest: string
+          message?: string
+          name: string
+          request_hash: string
+          role?: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          id?: string
+          institution?: string
+          interest?: string
+          message?: string
+          name?: string
+          request_hash?: string
+          role?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      save_demo_inquiry: {
+        Args: {
+          p_email: string
+          p_hash: string
+          p_id: string
+          p_institution: string
+          p_interest: string
+          p_message: string
+          p_name: string
+          p_role: string
+        }
+        Returns: string
+      }
     }
     Enums: {
       [_ in never]: never
