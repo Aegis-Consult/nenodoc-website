@@ -10,7 +10,8 @@
 }
 :root{--background:oklch(.977 .003 100);--foreground:oklch(.205 .025 165);--card:oklch(.995 .002 100);--primary:oklch(.392 .072 173);--primary-foreground:oklch(.985 .003 100);--secondary:oklch(.55 .175 40);--secondary-foreground:oklch(.985 .003 100);--muted:oklch(.94 .008 100);--muted-foreground:oklch(.46 .025 165);--accent:oklch(.94 .025 165);--border:oklch(.79 .028 165);}
 @layer base{*{border-color:var(--color-border)}html{scroll-behavior:smooth}body{margin:0;background:var(--color-background);color:var(--color-foreground);font-family:var(--font-sans);letter-spacing:0}button,a{transition-duration:180ms}::selection{background:var(--color-secondary);color:var(--color-primary-foreground)}}
-@utility site-container{width:min(100% - 2rem,76rem);margin-inline:auto}
+@utility site-container{width:min(100% - 2rem,75rem);margin-inline:auto}
+@utility hero-container{width:min(100% - 2rem,80rem);margin-inline:auto}
 @utility eyebrow{font-family:var(--font-mono);font-size:.7rem;line-height:1;text-transform:uppercase;letter-spacing:.08em;color:var(--color-secondary);font-weight:600}
 @utility rule-grid{background-image:linear-gradient(to right,var(--color-border) 1px,transparent 1px);background-size:25% 100%}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
