@@ -18,6 +18,7 @@ import { Route as ProductRouteImport } from './routes/product'
 import { Route as TrustRouteImport } from './routes/trust'
 import { Route as WorkRouteImport } from './routes/work'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
+import { Route as AdminDashboardRouteImport } from './routes/admin/dashboard'
 import { Route as AdminLoginRouteImport } from './routes/admin/login'
 import { Route as AdminPagesRouteImport } from './routes/admin/pages'
 import { Route as AdminQueueRouteImport } from './routes/admin/queue'
@@ -71,6 +72,11 @@ const AdminIndexRoute = AdminIndexRouteImport.update({
   path: '/admin/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminDashboardRoute = AdminDashboardRouteImport.update({
+  id: '/admin/dashboard',
+  path: '/admin/dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminLoginRoute = AdminLoginRouteImport.update({
   id: '/admin/login',
   path: '/admin/login',
@@ -116,6 +122,7 @@ export interface FileRoutesByFullPath {
   '/product': typeof ProductRoute
   '/trust': typeof TrustRoute
   '/work': typeof WorkRoute
+  '/admin/dashboard': typeof AdminDashboardRoute
   '/admin/login': typeof AdminLoginRoute
   '/admin/pages': typeof AdminPagesRoute
   '/admin/queue': typeof AdminQueueRoute
@@ -134,6 +141,7 @@ export interface FileRoutesByTo {
   '/product': typeof ProductRoute
   '/trust': typeof TrustRoute
   '/work': typeof WorkRoute
+  '/admin/dashboard': typeof AdminDashboardRoute
   '/admin/login': typeof AdminLoginRoute
   '/admin/pages': typeof AdminPagesRoute
   '/admin/queue': typeof AdminQueueRoute
@@ -153,6 +161,7 @@ export interface FileRoutesById {
   '/product': typeof ProductRoute
   '/trust': typeof TrustRoute
   '/work': typeof WorkRoute
+  '/admin/dashboard': typeof AdminDashboardRoute
   '/admin/login': typeof AdminLoginRoute
   '/admin/pages': typeof AdminPagesRoute
   '/admin/queue': typeof AdminQueueRoute
@@ -173,6 +182,7 @@ export interface FileRouteTypes {
     | '/product'
     | '/trust'
     | '/work'
+    | '/admin/dashboard'
     | '/admin/login'
     | '/admin/pages'
     | '/admin/queue'
@@ -191,6 +201,7 @@ export interface FileRouteTypes {
     | '/product'
     | '/trust'
     | '/work'
+    | '/admin/dashboard'
     | '/admin/login'
     | '/admin/pages'
     | '/admin/queue'
@@ -209,6 +220,7 @@ export interface FileRouteTypes {
     | '/product'
     | '/trust'
     | '/work'
+    | '/admin/dashboard'
     | '/admin/login'
     | '/admin/pages'
     | '/admin/queue'
@@ -228,6 +240,7 @@ export interface RootRouteChildren {
   ProductRoute: typeof ProductRoute
   TrustRoute: typeof TrustRoute
   WorkRoute: typeof WorkRoute
+  AdminDashboardRoute: typeof AdminDashboardRoute
   AdminLoginRoute: typeof AdminLoginRoute
   AdminPagesRoute: typeof AdminPagesRoute
   AdminQueueRoute: typeof AdminQueueRoute
@@ -303,6 +316,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/dashboard': {
+      id: '/admin/dashboard'
+      path: '/admin/dashboard'
+      fullPath: '/admin/dashboard'
+      preLoaderRoute: typeof AdminDashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin/login': {
       id: '/admin/login'
       path: '/admin/login'
@@ -364,6 +384,7 @@ const rootRouteChildren: RootRouteChildren = {
   ProductRoute: ProductRoute,
   TrustRoute: TrustRoute,
   WorkRoute: WorkRoute,
+  AdminDashboardRoute: AdminDashboardRoute,
   AdminLoginRoute: AdminLoginRoute,
   AdminPagesRoute: AdminPagesRoute,
   AdminQueueRoute: AdminQueueRoute,
