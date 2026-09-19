@@ -49,7 +49,8 @@ function PageEditor() {
   const removing = useMutation({ mutationFn: (id: string) => remove({ data: { id } }), onSuccess: invalidate });
   const adding = useMutation({
     mutationFn: async () => {
-      const spec = templates[template]!;
+      const spec = templates[template];
+      if (!spec) return;
       const section = (sectionName || spec.section).toLowerCase().replace(/[^a-z0-9_]+/g, "_");
       for (const field of spec.fields) await create({ data: { page_slug: pageSlug, section, field, value_en: "", value_fr: "" } });
     },
@@ -80,10 +81,10 @@ function PageEditor() {
               {(data ?? []).filter(block => block.section === section).map(block => {
                 const draft = drafts[block.id] ?? { en: "", fr: "" };
                 const value = lang === "EN" ? draft.en : draft.fr;
-                const long = (block.value_en ?? "").length > 90 || block.field === "body" || block.field === "answer";
+                const long = (block.value_en ?? "").length > 90 || block.field === "body" || block.field === "answer" || block.field === "focus_options";
                 return (
                   <div key={block.id} className="space-y-2">
-                    <Field label={`${block.field}${block.proposal_state === "proposed" ? " · proposed" : ""}${block.hidden ? " · hidden" : ""}`}>
+                    <Field label={`${block.field === "focus_options" ? "Focus options (one per line; reorder, add or remove lines)" : block.field}${block.proposal_state === "proposed" ? " · proposed" : ""}${block.hidden ? " · hidden" : ""}`}>
                       {long
                         ? <Textarea rows={4} value={value} onChange={e => setDrafts(d => ({ ...d, [block.id]: { ...draft, [lang === "EN" ? "en" : "fr"]: e.target.value } }))} />
                         : <Input className="h-12" value={value} onChange={e => setDrafts(d => ({ ...d, [block.id]: { ...draft, [lang === "EN" ? "en" : "fr"]: e.target.value } }))} />}
