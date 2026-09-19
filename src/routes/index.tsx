@@ -14,6 +14,14 @@ const heroAccent=useCopy("index.hero.heading_accent","Nenodoc puts it to work.")
 const heroBody=useCopy("index.hero.body","Documents become working memory. One intelligence layer over archives and live files. Answers with sources. Approved by people. Hosted in-country.");
 const heroCta=useCopy("index.hero.cta","See it on your records");
 const heroCtaSecondary=useCopy("index.hero.cta_secondary","See a live answer ↓");
+const proof:[string,string][]=[
+[useCopy("index.proof.figure_1","100M+"),useCopy("index.proof.label_1","pages")],
+[useCopy("index.proof.figure_2","50,000+"),useCopy("index.proof.label_2","hours AV")],
+[useCopy("index.proof.figure_3","15+"),useCopy("index.proof.label_3","years")],
+[useCopy("index.proof.figure_4","A team on the files"),useCopy("index.proof.label_4","across the work")],
+[useCopy("index.proof.figure_5","In-country"),useCopy("index.proof.label_5","")]];
+const servedHeading=useCopy("index.served.heading","25M+ records now served in Nenodoc");
+const servedBody=useCopy("index.served.body","Correspondence, agreements, archives and rules. Intelligence runs on that corpus.");
 return <>
 <section className="hero-container grid items-center gap-8 py-10 lg:min-h-[calc(100vh-4.5rem)] lg:grid-cols-[minmax(0,.88fr)_minmax(35rem,1.12fr)] lg:gap-12 lg:py-20"><div className="min-w-0"><p className="eyebrow">{heroEyebrow}</p><h1 className="mt-6 max-w-3xl text-5xl font-bold leading-[.94] md:text-6xl lg:text-[4rem]">{heroHeading}<br/><span className="text-primary">{heroAccent}</span></h1><p className="mt-7 max-w-xl text-lg leading-relaxed text-muted-foreground">{heroBody}</p><div className="mt-9 flex flex-wrap gap-3"><Button asChild size="lg"><Link to="/demo">{heroCta} <span>↗</span></Link></Button><Button asChild variant="outline" size="lg"><a href="#live-answer">{heroCtaSecondary}</a></Button></div></div><div className="w-full min-w-0 lg:ml-auto lg:max-w-[40rem]"><ProductPanel/></div></section>
 <section className="border-y border-primary/15"><div className="site-container grid md:grid-cols-3">{[["01 · The past","Digitised archives","Scans, handwriting, audio, video."],["02 · The present","Born-digital content","Emails, reports, systems."],["03 · One layer","Reads. Connects. Reasons. Cites.",""]].map(([e,t,b],i)=><div key={t} className={`py-10 md:px-8 ${i>0?"border-t border-primary/15 md:border-l md:border-t-0":""}`}><p className="eyebrow">{e}</p><h2 className="mt-4 text-2xl font-bold">{t}</h2><p className="mt-3 text-sm text-muted-foreground">{b}</p></div>)}</div><p className="site-container border-t border-primary/15 py-5 font-serif text-lg">Digitisation preserved the past. Nenodoc makes past and present answer together.</p></section>
