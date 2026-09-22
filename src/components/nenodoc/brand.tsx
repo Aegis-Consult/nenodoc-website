@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
-import greenLogo from "@/assets/nenodoc-logo-green.png.asset.json";
-import whiteLogo from "@/assets/nenodoc-logo-white.png.asset.json";
-import appIcon from "@/assets/nenodoc-app-icon.png.asset.json";
+const greenLogo = { url: "/nenodoc-logo-green.png" };
+const whiteLogo = { url: "/nenodoc-logo-white.png" };
+const appIcon = { url: "/nenodoc-app-icon.png" };
 
 export function Logo({ inverse = false, className = "" }: { inverse?: boolean; className?: string }) {
   return <img src={(inverse ? whiteLogo : greenLogo).url} alt="Nenodoc" className={`h-9 w-auto object-contain ${className}`} />;
