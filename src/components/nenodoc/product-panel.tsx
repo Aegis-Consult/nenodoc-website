@@ -4,6 +4,7 @@ import { ChevronDown, RotateCcw, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { NMark } from "./brand";
 import { useContentMap } from "@/lib/cms-content";
+import { ASK_EVENT, AskNenodocBody } from "./ask-nenodoc";
 
 type Language = "EN" | "FR";
 type LocalizedCopy = { q: string; a: string; sources: [string, string][] };
@@ -97,6 +98,13 @@ export function ProductPanel({ compact = false, initial = 0, ids = homeIds, foot
   const [phase, setPhase] = useState(4);
   const [sendPulse, setSendPulse] = useState(false);
   const [demoMessage, setDemoMessage] = useState(false);
+  const [mode, setMode] = useState<"sample" | "ask">("sample");
+  const [pending, setPending] = useState<string | null>(null);
+  useEffect(() => {
+    const onAsk = (event: Event) => { setMode("ask"); setPending((event as CustomEvent<string>).detail); };
+    window.addEventListener(ASK_EVENT, onAsk);
+    return () => window.removeEventListener(ASK_EVENT, onAsk);
+  }, []);
   const answerRef = useRef<HTMLDivElement>(null);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const clearTimers = () => { timers.current.forEach(clearTimeout); timers.current = []; };
@@ -149,8 +157,9 @@ export function ProductPanel({ compact = false, initial = 0, ids = homeIds, foot
   };
 
   return <div id="live-answer" className="overflow-hidden rounded-lg border border-primary/20 bg-card shadow-panel">
-    <div className="flex items-center justify-between border-b border-primary/10 px-5 py-4"><div className="flex items-center gap-2"><NMark /><span className="text-sm font-bold">Record answer</span></div><div className="flex items-center gap-1 font-mono text-[11px]"><Button variant="ghost" type="button" size="icon" onClick={replay} aria-label="Replay demonstration" title="Replay demonstration" className="min-h-11 min-w-11 text-muted-foreground lg:hover:text-primary"><RotateCcw /></Button><div className="flex items-center" aria-label="Answer language"><Button variant="ghost" type="button" onClick={() => changeLanguage("EN")} className={`min-h-11 min-w-11 ${language === "EN" ? "text-primary" : "text-muted-foreground"}`}>EN</Button><span className="text-border">|</span><Button variant="ghost" type="button" onClick={() => changeLanguage("FR")} className={`min-h-11 min-w-11 ${language === "FR" ? "text-primary" : "text-muted-foreground"}`}>FR</Button></div></div></div>
+    <div className="flex items-center justify-between border-b border-primary/10 px-5 py-4"><div className="flex items-center gap-2"><NMark /><span className="text-sm font-bold">Record answer</span></div><div className="flex flex-wrap items-center justify-end gap-1 font-mono text-[11px]"><div role="tablist" aria-label="Card mode" className="mr-1 flex items-center rounded-full border border-primary/15 p-0.5">{(["sample","ask"] as const).map((m) => <button key={m} type="button" role="tab" aria-selected={mode === m} onClick={() => setMode(m)} className={`min-h-9 rounded-full px-3 text-[11px] font-bold transition-colors focus-visible:ring-2 focus-visible:ring-ring ${mode === m ? "bg-primary text-primary-foreground" : "text-muted-foreground lg:hover:text-primary"}`}>{m === "sample" ? "Sample" : "Ask Nenodoc"}</button>)}</div>{mode === "sample" && <><Button variant="ghost" type="button" size="icon" onClick={replay} aria-label="Replay demonstration" title="Replay demonstration" className="min-h-11 min-w-11 text-muted-foreground lg:hover:text-primary"><RotateCcw /></Button><div className="flex items-center" aria-label="Answer language"><Button variant="ghost" type="button" onClick={() => changeLanguage("EN")} className={`min-h-11 min-w-11 ${language === "EN" ? "text-primary" : "text-muted-foreground"}`}>EN</Button><span className="text-border">|</span><Button variant="ghost" type="button" onClick={() => changeLanguage("FR")} className={`min-h-11 min-w-11 ${language === "FR" ? "text-primary" : "text-muted-foreground"}`}>FR</Button></div></>}</div></div>
     <div className={`${compact ? "p-5" : "p-5 md:p-7"} pb-9 md:pb-10`}>
+      {mode === "ask" ? <><AskNenodocBody compact={compact} pending={pending} onPendingDone={() => setPending(null)} /><div className="mt-5 border-t border-primary/10 pt-4"><p className="font-mono text-[10px] uppercase text-muted-foreground">Public explanation. Not an official file.</p></div></> : <>
       <div className="flex gap-2 overflow-x-auto pb-2">{list.map((item, index) => <Button variant="ghost" type="button" key={item.id} onClick={() => choose(index)} className={`min-h-11 shrink-0 rounded-full border px-3 text-xs font-bold transition-colors ${active === index ? "border-primary bg-primary text-primary-foreground" : "border-primary/15 bg-background text-muted-foreground lg:hover:border-primary/40"}`}>{item.label[language]}</Button>)}</div>
       <form onSubmit={submit} className="mt-5 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-md border border-primary/15 bg-background p-3"><input value={query ?? copy.q} onChange={(event) => setQuery(event.target.value)} placeholder={copy.q} aria-label="Ask about the sample file" className={`min-h-11 min-w-0 bg-transparent text-sm text-foreground outline-none transition-opacity duration-150 focus-visible:ring-2 focus-visible:ring-ring placeholder:text-foreground/80 ${phase < 2 ? "opacity-60" : "opacity-100"}`} /><Button type="submit" size="icon" className="shrink-0 bg-primary text-primary-foreground lg:hover:bg-primary/90" aria-label="Ask">{sendPulse ? <NMark className="size-4" /> : <Send />}</Button></form>
       <div ref={answerRef} className="mt-6 min-h-32" aria-live="polite">
@@ -166,6 +175,7 @@ export function ProductPanel({ compact = false, initial = 0, ids = homeIds, foot
       </div>
       {!demoMessage && phase >= 4 && <div className="mt-7 grid animate-in fade-in-0 duration-200 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-t border-primary/10 pt-5"><div className="min-w-0"><span className={`inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-bold transition-colors duration-200 ${approved ? "bg-primary text-primary-foreground" : "bg-secondary/10 text-secondary"}`}>{approved && <NMark className="size-4" />}{approved ? (language === "EN" ? "Approved" : "Approuvé") : (language === "EN" ? "Proposed" : "Proposé")}</span><p className="mt-2 font-mono text-[10px] text-muted-foreground">{record.statusNote && !approved ? record.statusNote[language] : language === "EN" ? "A person still decides." : "Une personne décide."}</p></div><Button variant={approved ? "outline" : "default"} className={approved ? "shrink-0" : "shrink-0 bg-primary text-primary-foreground lg:hover:bg-primary/90"} onClick={() => setApproved(!approved)}>{approved ? (language === "EN" ? "Approved" : "Approuvé") : (language === "EN" ? "Approve answer" : "Approuver")}</Button></div>}
       <div className="mt-5 border-t border-primary/10 pt-4"><p className="font-mono text-[10px] uppercase text-muted-foreground">{footer}{footerCta && <> · <Link to="/demo" className="inline-flex min-h-11 items-center text-primary">See it on your records</Link></>}</p></div>
+      </>}
     </div>
   </div>;
 }

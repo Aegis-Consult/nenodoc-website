@@ -23,6 +23,7 @@ import { Route as AdminLoginRouteImport } from './routes/admin/login'
 import { Route as AdminPagesRouteImport } from './routes/admin/pages'
 import { Route as AdminQueueRouteImport } from './routes/admin/queue'
 import { Route as AdminUsersRouteImport } from './routes/admin/users'
+import { Route as ApiAskRouteImport } from './routes/api/ask'
 import { Route as EditorIndexRouteImport } from './routes/editor/index'
 import { Route as EditorPageSlugRouteImport } from './routes/editor/$pageSlug'
 import { Route as AdminPreviewPageSlugRouteImport } from './routes/admin/preview.$pageSlug'
@@ -97,6 +98,11 @@ const AdminUsersRoute = AdminUsersRouteImport.update({
   path: '/admin/users',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAskRoute = ApiAskRouteImport.update({
+  id: '/api/ask',
+  path: '/api/ask',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const EditorIndexRoute = EditorIndexRouteImport.update({
   id: '/editor/',
   path: '/editor/',
@@ -127,6 +133,7 @@ export interface FileRoutesByFullPath {
   '/admin/pages': typeof AdminPagesRoute
   '/admin/queue': typeof AdminQueueRoute
   '/admin/users': typeof AdminUsersRoute
+  '/api/ask': typeof ApiAskRoute
   '/editor/$pageSlug': typeof EditorPageSlugRoute
   '/admin/': typeof AdminIndexRoute
   '/editor/': typeof EditorIndexRoute
@@ -146,6 +153,7 @@ export interface FileRoutesByTo {
   '/admin/pages': typeof AdminPagesRoute
   '/admin/queue': typeof AdminQueueRoute
   '/admin/users': typeof AdminUsersRoute
+  '/api/ask': typeof ApiAskRoute
   '/editor/$pageSlug': typeof EditorPageSlugRoute
   '/admin': typeof AdminIndexRoute
   '/editor': typeof EditorIndexRoute
@@ -166,6 +174,7 @@ export interface FileRoutesById {
   '/admin/pages': typeof AdminPagesRoute
   '/admin/queue': typeof AdminQueueRoute
   '/admin/users': typeof AdminUsersRoute
+  '/api/ask': typeof ApiAskRoute
   '/editor/$pageSlug': typeof EditorPageSlugRoute
   '/admin/': typeof AdminIndexRoute
   '/editor/': typeof EditorIndexRoute
@@ -187,6 +196,7 @@ export interface FileRouteTypes {
     | '/admin/pages'
     | '/admin/queue'
     | '/admin/users'
+    | '/api/ask'
     | '/editor/$pageSlug'
     | '/admin/'
     | '/editor/'
@@ -206,6 +216,7 @@ export interface FileRouteTypes {
     | '/admin/pages'
     | '/admin/queue'
     | '/admin/users'
+    | '/api/ask'
     | '/editor/$pageSlug'
     | '/admin'
     | '/editor'
@@ -225,6 +236,7 @@ export interface FileRouteTypes {
     | '/admin/pages'
     | '/admin/queue'
     | '/admin/users'
+    | '/api/ask'
     | '/editor/$pageSlug'
     | '/admin/'
     | '/editor/'
@@ -245,6 +257,7 @@ export interface RootRouteChildren {
   AdminPagesRoute: typeof AdminPagesRoute
   AdminQueueRoute: typeof AdminQueueRoute
   AdminUsersRoute: typeof AdminUsersRoute
+  ApiAskRoute: typeof ApiAskRoute
   EditorPageSlugRoute: typeof EditorPageSlugRoute
   AdminIndexRoute: typeof AdminIndexRoute
   EditorIndexRoute: typeof EditorIndexRoute
@@ -351,6 +364,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminUsersRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/ask': {
+      id: '/api/ask'
+      path: '/api/ask'
+      fullPath: '/api/ask'
+      preLoaderRoute: typeof ApiAskRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/editor/': {
       id: '/editor/'
       path: '/editor'
@@ -389,6 +409,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminPagesRoute: AdminPagesRoute,
   AdminQueueRoute: AdminQueueRoute,
   AdminUsersRoute: AdminUsersRoute,
+  ApiAskRoute: ApiAskRoute,
   EditorPageSlugRoute: EditorPageSlugRoute,
   AdminIndexRoute: AdminIndexRoute,
   EditorIndexRoute: EditorIndexRoute,
