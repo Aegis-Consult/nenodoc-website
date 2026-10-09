@@ -11,7 +11,8 @@ import { NMark } from "@/components/nenodoc/brand";
 
 /** Real Calendly event link — swap "your-name" for the actual Calendly username when known. */
 const CALENDLY_EVENT_URL = "https://calendly.com/your-name/nenodoc-demo";
-const calendlyReady = /^https:\/\/calendly\.com\/[^\s]+\/nenodoc-demo\/?$/.test(CALENDLY_EVENT_URL);
+// Ready only when the link points at a real event (no placeholder account name).
+const calendlyReady = /^https:\/\/calendly\.com\/(?!your-name)[^\s]+\/nenodoc-demo\/?$/.test(CALENDLY_EVENT_URL);
 
 export const Route = createFileRoute("/demo")({
   head: () => ({ meta: [{ title: "Book a demo — Nenodoc" }, { name: "description", content: "Thirty minutes. We use a public example, not your files." }, { property: "og:title", content: "Book a demo — Nenodoc" }, { property: "og:description", content: "Thirty minutes. We use a public example, not your files." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
