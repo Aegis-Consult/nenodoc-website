@@ -17,3 +17,4 @@
 - [x] Internal CMS: /admin, /admin/users, /admin/pages, /admin/queue, /editor, /editor/:slug, /admin/preview/:slug with Proposed → Approved workflow and audit
 
 - [x] Expose demo form copy and focus options in the CMS with approval and server-side option validation
+- [x] /demo: Book a demo heading, Calendly slot (CALENDLY_EVENT_URL), request-information form emailing demo@nenodoc.com, footer link
