@@ -26,7 +26,7 @@ const DemoRequest = ({ kind = 'Demo request', name = '', institution = '', role 
 
 export const template = {
   component: DemoRequest,
-  subject: (d: Record<string, any>) => `${d.kind ?? 'Demo request'}: ${d.name ?? ''} · ${d.institution ?? ''}`,
+  subject: (d: Record<string, any>) => `${d['kind'] ?? 'Demo request'}: ${d['name'] ?? ''} · ${d['institution'] ?? ''}`,
   displayName: 'Demo request (to team)',
   to: 'demo@nenodoc.com',
   previewData: { kind: 'Request information', name: 'Jane Doe', institution: 'Example Institution', email: 'jane@example.org', message: 'We would like to know how deployment works.' },
