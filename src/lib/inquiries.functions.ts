@@ -20,3 +20,9 @@ export const listInquiries=createServerFn({method:'GET'}).middleware([requireSup
  const {data,error}=await context.supabase.from('demo_inquiries').select('id,created_at,name,institution,role,email,interest,message').order('created_at',{ascending:false}).limit(200);
  if(error)throw new Error('Unable to load inquiries. Please retry.');return data;
 });
+export const listInquiriesAdmin=createServerFn({method:'GET'}).middleware([requireSupabaseAuth]).handler(async({context})=>{
+ const {data:isAdmin}=await context.supabase.rpc('has_cms_role',{_user_id:context.userId,_role:'admin'});
+ if(!isAdmin)throw new Error('Administrators only.');
+ const {data,error}=await context.supabase.from('demo_inquiries').select('id,created_at,name,institution,role,email,interest,message').order('created_at',{ascending:false}).limit(500);
+ if(error)throw new Error('Unable to load demo requests. Please retry.');return data;
+});

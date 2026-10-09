@@ -19,6 +19,7 @@ function AdminHome() {
     { title: "Users", body: "People with access, their role and status.", to: "/admin/users" as const },
     { title: "Pages and sections", body: "Public routes, publication state and templates.", to: "/admin/pages" as const },
     { title: `Approval queue${pending ? ` · ${pending}` : ""}`, body: "Proposed copy waiting for a decision.", to: "/admin/queue" as const },
+    { title: "Demo requests", body: "People who asked for a demo from the site.", to: "/admin/inquiries" as const },
     { title: "Editor", body: "Change copy on any page. Saving creates a proposal.", to: "/editor" as const },
   ];
   return (
