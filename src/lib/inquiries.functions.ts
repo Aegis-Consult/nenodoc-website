@@ -26,3 +26,12 @@ export const listInquiriesAdmin=createServerFn({method:'GET'}).middleware([requi
  const {data,error}=await context.supabase.from('demo_inquiries').select('id,created_at,name,institution,role,email,interest,message').order('created_at',{ascending:false}).limit(500);
  if(error)throw new Error('Unable to load demo requests. Please retry.');return data;
 });
+const infoSchema=z.object({id:z.string().uuid(),name:z.string().trim().min(1).max(160),institution:z.string().trim().min(1).max(200),email:z.string().trim().email().max(254),need:z.string().trim().min(1).max(500),website:z.string().max(0)});
+/** Request information: stored as an inquiry; email to demo@nenodoc.com is sent once a sender domain is verified. */
+export const submitInfoRequest=createServerFn({method:'POST'}).inputValidator(infoSchema).handler(async({data})=>{
+ const {supabaseAdmin}=await import('@/integrations/supabase/client.server');
+ const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(data.email.toLowerCase())))).map(x=>x.toString(16).padStart(2,'0')).join('');
+ const {error}=await supabaseAdmin.rpc('save_demo_inquiry',{p_id:data.id,p_name:data.name,p_institution:data.institution,p_role:'',p_email:data.email,p_interest:'Request information',p_message:data.need,p_hash:hash});
+ if(error){console.error('Info request save failed',error.code);return {ok:false,errorCode:error.message.includes('rate_limit')?'rate_limit':'save_error'};}
+ return {ok:true,errorCode:''};
+});

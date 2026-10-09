@@ -1,6 +1,85 @@
-import { useContentMap } from '@/lib/cms-content';
-import { demoCopy, parseFocusOptions } from '@/lib/demo-copy';
-import { useServerFn } from '@tanstack/react-start';import { submitInquiry } from '@/lib/inquiries.functions';
-import { createFileRoute } from "@tanstack/react-router";import { useState,type FormEvent } from "react";import { Check } from "lucide-react";import { Button } from "@/components/ui/button";import { Input } from "@/components/ui/input";import { Textarea } from "@/components/ui/textarea";import { Label } from "@/components/ui/label";import { NMark } from "@/components/nenodoc/brand";
-export const Route=createFileRoute("/demo")({head:()=>({meta:[{title:"Request a demo — Nenodoc"},{name:"description",content:"See Nenodoc work on real institutional record patterns in thirty minutes."},{property:"og:title",content:"See it on your records — Nenodoc"},{property:"og:description",content:"Thirty minutes. Real institutional patterns. No slide deck."},{property:"og:type",content:"website"},{name:"twitter:card",content:"summary_large_image"}]}),component:Demo});
-function Demo(){const {map}=useContentMap();const copy=(section:keyof typeof demoCopy,field:string)=>map[`demo.${section}.${field}`]?.en ?? (demoCopy[section] as Record<string,string>)[field] ?? "";const options=parseFocusOptions(copy("form","focus_options"));const send=useServerFn(submitInquiry);const [sending,setSending]=useState(false);const [requestId,setRequestId]=useState('');const [done,setDone]=useState(false);const [errors,setErrors]=useState<Record<string,string>>({});async function submit(e:FormEvent<HTMLFormElement>){e.preventDefault();const data=new FormData(e.currentTarget);const next:Record<string,string>={};for(const k of ['name','institution','email','interest'])if(!String(data.get(k)||'').trim())next[k]=copy('validation','required');const email=String(data.get('email')||'');if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))next['email']=copy('validation','email');setErrors(next);if(Object.keys(next).length||sending)return;setSending(true);const id=requestId||crypto.randomUUID();setRequestId(id);try{const result=await send({data:{id,name:String(data.get('name')||''),institution:String(data.get('institution')||''),role:String(data.get('role')||''),email,interest:String(data.get('interest')),message:String(data.get('message')||''),website:String(data.get('website')||'')}});if(result.ok){setDone(true);setRequestId('')}else setErrors({submit:copy('validation',result.errorCode)});}catch{setErrors({submit:copy('validation','send_error')})}finally{setSending(false)}}return <section className="site-container grid min-h-[calc(100vh-4.5rem)] gap-12 py-12 lg:grid-cols-[.8fr_1.2fr] lg:py-24"><div><p className="eyebrow">{copy('intro','eyebrow')}</p><h1 className="mt-5 text-5xl font-bold leading-none md:text-6xl lg:text-[4rem]">{copy('intro','heading')}</h1><p className="mt-7 max-w-md text-xl leading-relaxed text-muted-foreground">{copy('intro','body')}</p><div className="mt-12 space-y-5 border-t border-primary/20 pt-7 text-sm"><p className="flex gap-3"><Check className="size-4 text-secondary"/>{copy('intro','benefit_1')}</p><p className="flex gap-3"><Check className="size-4 text-secondary"/>{copy('intro','benefit_2')}</p><p className="flex gap-3"><Check className="size-4 text-secondary"/>{copy('intro','benefit_3')}</p></div></div><div className="border border-primary/20 bg-card p-6 shadow-panel md:p-10">{done?<div className="flex min-h-[32rem] flex-col items-start justify-center"><NMark className="size-12"/><p className="eyebrow mt-8">{copy('confirmation','eyebrow')}</p><h2 className="mt-4 text-4xl font-bold">{copy('confirmation','heading')}</h2><p className="mt-5 text-muted-foreground">{copy('confirmation','body')}</p><Button variant="outline" className="mt-8" onClick={()=>setDone(false)}>{copy('confirmation','another_label')}</Button></div>:<form onSubmit={submit} noValidate className="grid gap-6 lg:grid-cols-2">{([['name','Name'],['institution','Institution'],['role','Role'],['email','Work email']] as const).map(([id])=><div key={id}><Label htmlFor={id}>{copy('form',`${id}_label`)}{id!=='role'&&' *'}</Label><Input id={id} name={id} type={id==='email'?'email':'text'} aria-invalid={!!errors[id]} className="mt-2 h-12"/><p className="mt-1 min-h-4 text-xs text-secondary">{errors[id]}</p></div>)}<div className="lg:col-span-2"><Label htmlFor="interest">{copy('form','interest_label')} *</Label><select id="interest" name="interest" className="mt-2 h-12 w-full rounded-md border border-input bg-background px-3 text-sm"><option value="">{copy('form','interest_placeholder')}</option>{options.map(option=><option key={option} value={option}>{option}</option>)}</select><p className="mt-1 min-h-4 text-xs text-secondary">{errors['interest']}</p></div><div className="lg:col-span-2"><Label htmlFor="message">{copy('form','message_label')} <span className="text-muted-foreground">{copy('form','optional_label')}</span></Label><Textarea id="message" name="message" className="mt-2 min-h-32" placeholder={copy('form','message_placeholder')}/></div><div className="lg:col-span-2"><input name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true"/><p role="alert" className="mb-3 text-sm text-secondary">{errors['submit']}</p><Button disabled={sending} type="submit" size="lg" className="w-full md:w-auto">{copy('form',sending?'sending_label':'submit_label')} <span>↗</span></Button></div></form>}</div></section>}
+import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useState, type FormEvent } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { submitInfoRequest } from "@/lib/inquiries.functions";
+import { demoCopy } from "@/lib/demo-copy";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import { NMark } from "@/components/nenodoc/brand";
+
+/** Paste the real event link here, e.g. https://calendly.com/your-team/nenodoc-demo */
+const CALENDLY_EVENT_URL = "";
+const calendlyReady = /^https:\/\/calendly\.com\/[^\s]+\/nenodoc-demo\/?$/.test(CALENDLY_EVENT_URL);
+
+export const Route = createFileRoute("/demo")({
+  head: () => ({ meta: [{ title: "Book a demo — Nenodoc" }, { name: "description", content: "Thirty minutes. We use a public example, not your files." }, { property: "og:title", content: "Book a demo — Nenodoc" }, { property: "og:description", content: "Thirty minutes. We use a public example, not your files." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
+  component: Demo,
+});
+
+function CalendlyInline() {
+  const [booked, setBooked] = useState(false);
+  useEffect(() => {
+    const s = document.createElement("script");
+    s.src = "https://assets.calendly.com/assets/external/widget.js"; s.async = true;
+    document.body.appendChild(s);
+    const onMsg = (e: MessageEvent) => { if (e.origin === "https://calendly.com" && e.data?.event === "calendly.event_scheduled") setBooked(true); };
+    window.addEventListener("message", onMsg);
+    return () => { window.removeEventListener("message", onMsg); s.remove(); };
+  }, []);
+  return <>
+    <div className="calendly-inline-widget min-h-[44rem] w-full" data-url={`${CALENDLY_EVENT_URL}?hide_gdpr_banner=1`} />
+    {booked && <p role="status" className="mt-4 font-bold text-primary">The time is held. A note is on its way.</p>}
+  </>;
+}
+
+function Demo() {
+  const send = useServerFn(submitInfoRequest);
+  const [sending, setSending] = useState(false);
+  const [done, setDone] = useState(false);
+  const [requestId, setRequestId] = useState("");
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  async function submit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget);
+    const v = (k: string) => String(f.get(k) || "").trim();
+    const next: Record<string, string> = {};
+    for (const k of ["name", "institution", "email", "need"]) if (!v(k)) next[k] = demoCopy.validation.required;
+    if (v("email") && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v("email"))) next["email"] = demoCopy.validation.email;
+    setErrors(next);
+    if (Object.keys(next).length || sending) return;
+    setSending(true);
+    const id = requestId || crypto.randomUUID(); setRequestId(id);
+    try {
+      const r = await send({ data: { id, name: v("name"), institution: v("institution"), email: v("email"), need: v("need"), website: String(f.get("website") || "") } });
+      if (r.ok) { setDone(true); setRequestId(""); } else setErrors({ submit: (demoCopy.validation as Record<string, string>)[r.errorCode] ?? demoCopy.validation.save_error });
+    } catch { setErrors({ submit: demoCopy.validation.send_error }); } finally { setSending(false); }
+  }
+  return (
+    <section className="site-container py-12 lg:py-24">
+      <p className="eyebrow">Demo</p>
+      <h1 className="mt-5 text-5xl font-bold leading-none md:text-6xl lg:text-[4rem]">Book a demo.</h1>
+      <p className="mt-6 max-w-xl text-xl leading-relaxed text-muted-foreground">Thirty minutes. We use a public example, not your files.</p>
+
+      <div className="mt-12 border border-primary/20 bg-card p-6 md:p-10">
+        {calendlyReady ? <CalendlyInline /> : <p className="text-lg">Booking opens shortly. Use the form below.</p>}
+      </div>
+
+      <div id="request" className="mt-16 scroll-mt-24 border border-primary/20 bg-card p-6 shadow-panel md:p-10">
+        <h2 className="text-3xl font-bold">Request information</h2>
+        {done ? (
+          <div className="mt-8 flex items-center gap-4" role="status"><NMark className="size-8" /><p className="text-lg font-bold">Received. We reply to the work address.</p></div>
+        ) : (
+          <form onSubmit={submit} noValidate className="mt-8 grid gap-6 lg:grid-cols-2">
+            {([["name", "Name"], ["institution", "Institution"], ["email", "Work email"]] as const).map(([id, label]) => (
+              <div key={id}><Label htmlFor={id}>{label} *</Label><Input id={id} name={id} type={id === "email" ? "email" : "text"} aria-invalid={!!errors[id]} className="mt-2 h-12" /><p className="mt-1 min-h-4 text-xs text-secondary">{errors[id]}</p></div>
+            ))}
+            <div className="lg:col-span-2"><Label htmlFor="need">What you need *</Label><Textarea id="need" name="need" maxLength={500} aria-invalid={!!errors["need"]} className="mt-2 min-h-24" /><p className="mt-1 min-h-4 text-xs text-secondary">{errors["need"]}</p></div>
+            <div className="lg:col-span-2"><input name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" /><p role="alert" className="mb-3 text-sm text-secondary">{errors["submit"]}</p><Button disabled={sending} type="submit" size="lg">{sending ? "Sending…" : "Send request"}</Button></div>
+          </form>
+        )}
+      </div>
+    </section>
+  );
+}
