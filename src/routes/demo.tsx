@@ -20,16 +20,23 @@ export const Route = createFileRoute("/demo")({
 
 function CalendlyInline() {
   const [booked, setBooked] = useState(false);
+  const [loaded, setLoaded] = useState(false);
   useEffect(() => {
     const s = document.createElement("script");
     s.src = "https://assets.calendly.com/assets/external/widget.js"; s.async = true;
     document.body.appendChild(s);
+    // The fallback line stays until Calendly actually mounts its iframe.
+    const poll = setInterval(() => {
+      if (document.querySelector(".calendly-inline-widget iframe")) { setLoaded(true); clearInterval(poll); }
+    }, 500);
+    const stop = setTimeout(() => clearInterval(poll), 15000);
     const onMsg = (e: MessageEvent) => { if (e.origin === "https://calendly.com" && e.data?.event === "calendly.event_scheduled") setBooked(true); };
     window.addEventListener("message", onMsg);
-    return () => { window.removeEventListener("message", onMsg); s.remove(); };
+    return () => { window.removeEventListener("message", onMsg); clearInterval(poll); clearTimeout(stop); s.remove(); };
   }, []);
   return <>
     <div className="calendly-inline-widget min-h-[44rem] w-full" data-url={`${CALENDLY_EVENT_URL}?hide_gdpr_banner=1`} />
+    {!loaded && <p className="text-lg">Booking opens shortly. Use the form below.</p>}
     {booked && <p role="status" className="mt-4 font-bold text-primary">The time is held. A note is on its way.</p>}
   </>;
 }
