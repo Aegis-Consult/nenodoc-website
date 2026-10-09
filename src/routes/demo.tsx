@@ -9,8 +9,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { NMark } from "@/components/nenodoc/brand";
 
-/** Paste the real event link here, e.g. https://calendly.com/your-team/nenodoc-demo */
-const CALENDLY_EVENT_URL = "";
+/** Real Calendly event link — swap "your-name" for the actual Calendly username when known. */
+const CALENDLY_EVENT_URL = "https://calendly.com/your-name/nenodoc-demo";
 const calendlyReady = /^https:\/\/calendly\.com\/[^\s]+\/nenodoc-demo\/?$/.test(CALENDLY_EVENT_URL);
 
 export const Route = createFileRoute("/demo")({
