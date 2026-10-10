@@ -3,6 +3,7 @@ import { useState, type FormEvent } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { submitInfoRequest } from "@/lib/inquiries.functions";
 import { demoCopy } from "@/lib/demo-copy";
+import { canonicalLink, ogUrl } from "@/lib/seo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -10,7 +11,7 @@ import { Label } from "@/components/ui/label";
 import { NMark } from "@/components/nenodoc/brand";
 
 export const Route = createFileRoute("/demo")({
-  head: () => ({ meta: [{ title: "Request a demo — Nenodoc" }, { name: "description", content: "Thirty minutes. We use a public example, not your files. We reply to the work address." }, { property: "og:title", content: "Request a demo — Nenodoc" }, { property: "og:description", content: "Thirty minutes. We use a public example, not your files. We reply to the work address." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
+  head: () => ({ meta: [{ title: "Request a demo — Nenodoc" }, { name: "description", content: "Thirty minutes. We use a public example, not your files. We reply to the work address." }, { property: "og:title", content: "Request a demo — Nenodoc" }, { property: "og:description", content: "Thirty minutes. We use a public example, not your files. We reply to the work address." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, ogUrl("/demo")], links: [canonicalLink("/demo")] }),
   component: Demo,
 });
 

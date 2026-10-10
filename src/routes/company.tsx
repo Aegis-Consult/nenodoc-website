@@ -1,5 +1,6 @@
 import { createFileRoute,Link } from "@tanstack/react-router";import { Button } from "@/components/ui/button";import { GreenClose,PageIntro } from "@/components/nenodoc/site-shell";import { useCopy } from "@/lib/cms-content";
-export const Route=createFileRoute("/company")({head:()=>({meta:[{title:"Company — Nenodoc"},{name:"description",content:"Nenodoc is a product of Aegis Consult Ltd in Kigali, Rwanda."},{property:"og:title",content:"Aegis Consult Ltd — Nenodoc"},{property:"og:description",content:"Fifteen years capturing institutional memory showed what was missing."},{property:"og:type",content:"website"},{name:"twitter:card",content:"summary_large_image"}]}),component:Company});
+import { canonicalLink,ogUrl } from "@/lib/seo";
+export const Route=createFileRoute("/company")({head:()=>({meta:[{title:"Company — Nenodoc"},{name:"description",content:"Nenodoc is a product of Aegis Consult Ltd in Kigali, Rwanda."},{property:"og:title",content:"Aegis Consult Ltd — Nenodoc"},{property:"og:description",content:"Fifteen years capturing institutional memory showed what was missing."},{property:"og:type",content:"website"},{name:"twitter:card",content:"summary_large_image"},ogUrl("/company")],links:[canonicalLink("/company")]}),component:Company});
 function Company(){
 const origin=useCopy("company.origin.body","Fifteen years capturing institutional memory. Nenodoc launched in 2025 — the same work, now a product.");
 const heading=useCopy("company.origin.heading","Built from the work, not beside it.");

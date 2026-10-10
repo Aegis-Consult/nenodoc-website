@@ -1,8 +1,9 @@
 import { createFileRoute,Link } from "@tanstack/react-router";
+import { canonicalLink,ogUrl } from "@/lib/seo";
 import { Button } from "@/components/ui/button";
 import { ProductPanel } from "@/components/nenodoc/product-panel";
 import { GreenClose,PageIntro } from "@/components/nenodoc/site-shell";
-export const Route=createFileRoute("/modules")({head:()=>({meta:[{title:"Modules — Nenodoc"},{name:"description",content:"Core, correspondence, agreements, compliance, lexicon, services and intelligence on one governed core."},{property:"og:title",content:"Core · Modules · Intelligence — Nenodoc"},{property:"og:description",content:"The same governed core, applied where records drive decisions."},{property:"og:type",content:"website"},{name:"twitter:card",content:"summary_large_image"}]}),component:Modules});
+export const Route=createFileRoute("/modules")({head:()=>({meta:[{title:"Modules — Nenodoc"},{name:"description",content:"Core, correspondence, agreements, compliance, lexicon, services and intelligence on one governed core."},{property:"og:title",content:"Core · Modules · Intelligence — Nenodoc"},{property:"og:description",content:"The same governed core, applied where records drive decisions."},{property:"og:type",content:"website"},{name:"twitter:card",content:"summary_large_image"},ogUrl("/modules")],links:[canonicalLink("/modules")]}),component:Modules});
 type Item={id:string;title:string;job:string;bullets?:string[];sides?:[string,string][];q?:string;ids:string[];badge?:string;footer?:string};
 const items:Item[]=[
  {id:'core',title:'Core',job:'One governed collection across handwriting, scans, radio, TV and today’s files.',bullets:['Old files and today’s files on the same Core','Search mixed English and French','Page- and timestamp-level evidence'],q:'What did we last say on this file, and what is still pending before the meeting?',ids:['meeting']},

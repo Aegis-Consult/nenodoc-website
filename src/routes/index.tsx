@@ -1,11 +1,12 @@
 import { createFileRoute,Link } from "@tanstack/react-router";
+import { canonicalLink,ogUrl } from "@/lib/seo";
 import { Button } from "@/components/ui/button";
 import { ArrowLink, NMark } from "@/components/nenodoc/brand";
 import { GreenClose } from "@/components/nenodoc/site-shell";
 import { ProductPanel } from "@/components/nenodoc/product-panel";
 import { useCopy } from "@/lib/cms-content";
 import { askNenodoc, askQuestions } from "@/components/nenodoc/ask-nenodoc";
-export const Route=createFileRoute("/")({head:()=>({meta:[{title:"Nenodoc — The memory exists."},{name:"description",content:"Documents become working memory. Old files and the file that arrived today are asked together."},{property:"og:title",content:"Nenodoc — The memory exists."},{property:"og:description",content:"Documents become working memory. Old files and the file that arrived today are asked together."},{property:"og:type",content:"website"},{name:"twitter:card",content:"summary_large_image"}]}),component:Home});
+export const Route=createFileRoute("/")({head:()=>({meta:[{title:"Nenodoc — The memory exists."},{name:"description",content:"Nenodoc is sovereign document intelligence for institutions: cited answers from your records, with human approval, a full audit trail and in-country hosting."},{property:"og:title",content:"Nenodoc — The memory exists."},{property:"og:description",content:"Nenodoc is sovereign document intelligence for institutions: cited answers from your records, with human approval, a full audit trail and in-country hosting."},{property:"og:type",content:"website"},{name:"twitter:card",content:"summary_large_image"},ogUrl("/")],links:[canonicalLink("/")]}),component:Home});
 const modules=[["core","Records intelligence"],["correspondence","Correspondence & mail"],["agreements","Agreements"],["compliance","Compliance & regulation"],["services","Services & API"]] as const;
 const changes=[["Find a document","Hours → seconds, with sources."],["Mail","Hand to hand → numbered, assigned, traced."],["Before a meeting","Guesswork → last position and open actions."],["Before filing","Several counters → cited checklist."],["On the desk","Reread the rule on every file → pre-analysis, flags with sources, summary, proposed next step. Officer decides."],["Midnight answer","Guidance, not a permit."]] as const;
 function Home(){
