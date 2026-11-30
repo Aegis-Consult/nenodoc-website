@@ -65,40 +65,10 @@ export const getStaffSession = createServerFn({ method: "GET" })
       .from("cms_user_roles")
       .select("role")
       .eq("user_id", context.userId);
-    const { count } = await db.from("cms_users").select("user_id", { count: "exact", head: true });
     return {
       profile: profile ?? null,
       roles: (roleRows ?? []).map((r) => r.role as Role),
-      canClaimAdmin: (count ?? 0) === 0,
     };
-  });
-
-export const claimFirstAdmin = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .inputValidator(z.object({ name: z.string().trim().min(1).max(160) }))
-  .handler(async ({ context, data }) => {
-    const db = await admin();
-    const { count } = await db.from("cms_users").select("user_id", { count: "exact", head: true });
-    if ((count ?? 0) > 0) throw new Error("Administration is already set up.");
-    const { data: identity } = await context.supabase.auth.getUser();
-    const email = identity.user?.email ?? "";
-    await db
-      .from("cms_users")
-      .insert({ user_id: context.userId, name: data.name, email, active: true });
-    await db.from("cms_user_roles").insert([
-      { user_id: context.userId, role: "admin" },
-      { user_id: context.userId, role: "approver" },
-    ]);
-    await audit(
-      db,
-      context.userId,
-      data.name,
-      "claim_admin",
-      "",
-      "",
-      "First administrator created",
-    );
-    return { ok: true };
   });
 
 export const listPages = createServerFn({ method: "GET" })
