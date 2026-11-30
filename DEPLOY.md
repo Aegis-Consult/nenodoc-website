@@ -222,6 +222,7 @@ Settings → Secrets and variables → Actions:
 | `VITE_SUPABASE_URL`             | same as `SUPABASE_URL`                     |
 | `VITE_SUPABASE_PUBLISHABLE_KEY` | same as `SUPABASE_PUBLISHABLE_KEY`         |
 | `VITE_SUPABASE_PROJECT_ID`      | from your local `.env`                     |
+| `LOVABLE_DB_MIGRATION_URL`      | Postgres session-mode URI from Supabase → Project Settings → Database → Connection string (port 5432, **not** 6543). Used by `drizzle-kit migrate` during deploy. |
 
 Then **Actions → Deploy to EC2 → Run workflow**.
 

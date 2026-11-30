@@ -43,6 +43,15 @@ jobs:
       - name: Build
         run: bun run build
 
+      # Apply any new Drizzle migrations against the production database.
+      # Ordered BEFORE the upload so a migration failure stops the deploy
+      # before any new code ships. On success the schema is in place when
+      # the new release becomes current.
+      - name: Run database migrations
+        env:
+          LOVABLE_DB_MIGRATION_URL: ${{ secrets.LOVABLE_DB_MIGRATION_URL }}
+        run: bunx drizzle-kit migrate
+
       - name: Prepare SSH
         env:
           SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
