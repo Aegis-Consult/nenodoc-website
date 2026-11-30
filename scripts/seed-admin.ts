@@ -24,6 +24,20 @@ const REQUIRED_ROLES = ["admin", "approver"] as const;
 
 type Role = (typeof REQUIRED_ROLES)[number];
 
+// Supabase returns plain-object PostgrestError values (not Error instances),
+// which stringify as "[object Object]". Wrap them so the catch handler can
+// print a useful line including code/details/hint.
+function wrapPgError(where: string, err: unknown): Error {
+  const pg = err as { message?: string; code?: string; details?: string; hint?: string };
+  const parts = [
+    pg.message ?? "(no message)",
+    pg.code ? `code=${pg.code}` : "",
+    pg.details ? `details=${pg.details}` : "",
+    pg.hint ? `hint=${pg.hint}` : "",
+  ].filter(Boolean);
+  return new Error(`${where}: ${parts.join(" · ")}`);
+}
+
 async function main(): Promise<void> {
   const url = process.env["SUPABASE_URL"];
   const key = process.env["SUPABASE_SERVICE_ROLE_KEY"];
@@ -76,28 +90,29 @@ async function main(): Promise<void> {
     const { error } = await admin
       .from("cms_users")
       .insert({ user_id: userId, name: ADMIN_NAME, email: ADMIN_EMAIL, active: true });
-    if (error) throw error;
+    if (error) throw wrapPgError("cms_users insert", error);
     console.log("inserted cms_users row");
   } else if (!profile.active) {
     const { error } = await admin.from("cms_users").update({ active: true }).eq("user_id", userId);
-    if (error) throw error;
+    if (error) throw wrapPgError("cms_users update", error);
     console.log("re-activated cms_users row");
   } else {
     console.log("cms_users row already present and active");
   }
 
   // 3. Grant admin + approver roles idempotently.
-  const { data: currentRoles } = await admin
+  const { data: currentRoles, error: rolesReadError } = await admin
     .from("cms_user_roles")
     .select("role")
     .eq("user_id", userId);
+  if (rolesReadError) throw wrapPgError("cms_user_roles select", rolesReadError);
   const held = new Set<string>((currentRoles ?? []).map((r) => r.role));
   const toAdd: Role[] = REQUIRED_ROLES.filter((r) => !held.has(r));
   if (toAdd.length) {
     const { error } = await admin
       .from("cms_user_roles")
       .insert(toAdd.map((role) => ({ user_id: userId, role })));
-    if (error) throw error;
+    if (error) throw wrapPgError("cms_user_roles insert", error);
     console.log(`granted roles: ${toAdd.join(", ")}`);
   } else {
     console.log("roles already granted");
