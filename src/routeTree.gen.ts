@@ -12,14 +12,12 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CompanyRouteImport } from './routes/company'
 import { Route as DemoRouteImport } from './routes/demo'
-import { Route as InquiriesRouteImport } from './routes/inquiries'
 import { Route as ModulesRouteImport } from './routes/modules'
 import { Route as ProductRouteImport } from './routes/product'
 import { Route as TrustRouteImport } from './routes/trust'
 import { Route as WorkRouteImport } from './routes/work'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as AdminDashboardRouteImport } from './routes/admin/dashboard'
-import { Route as AdminInquiriesRouteImport } from './routes/admin/inquiries'
 import { Route as AdminLoginRouteImport } from './routes/admin/login'
 import { Route as AdminPagesRouteImport } from './routes/admin/pages'
 import { Route as AdminQueueRouteImport } from './routes/admin/queue'
@@ -28,7 +26,6 @@ import { Route as ApiAskRouteImport } from './routes/api/ask'
 import { Route as EditorIndexRouteImport } from './routes/editor/index'
 import { Route as EditorPageSlugRouteImport } from './routes/editor/$pageSlug'
 import { Route as AdminPreviewPageSlugRouteImport } from './routes/admin/preview.$pageSlug'
-import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -43,11 +40,6 @@ const CompanyRoute = CompanyRouteImport.update({
 const DemoRoute = DemoRouteImport.update({
   id: '/demo',
   path: '/demo',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const InquiriesRoute = InquiriesRouteImport.update({
-  id: '/inquiries',
-  path: '/inquiries',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ModulesRoute = ModulesRouteImport.update({
@@ -78,11 +70,6 @@ const AdminIndexRoute = AdminIndexRouteImport.update({
 const AdminDashboardRoute = AdminDashboardRouteImport.update({
   id: '/admin/dashboard',
   path: '/admin/dashboard',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdminInquiriesRoute = AdminInquiriesRouteImport.update({
-  id: '/admin/inquiries',
-  path: '/admin/inquiries',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminLoginRoute = AdminLoginRouteImport.update({
@@ -125,24 +112,16 @@ const AdminPreviewPageSlugRoute = AdminPreviewPageSlugRouteImport.update({
   path: '/admin/preview/$pageSlug',
   getParentRoute: () => rootRouteImport,
 } as any)
-const LovableEmailTransactionalPreviewRoute =
-  LovableEmailTransactionalPreviewRouteImport.update({
-    id: '/lovable/email/transactional/preview',
-    path: '/lovable/email/transactional/preview',
-    getParentRoute: () => rootRouteImport,
-  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/company': typeof CompanyRoute
   '/demo': typeof DemoRoute
-  '/inquiries': typeof InquiriesRoute
   '/modules': typeof ModulesRoute
   '/product': typeof ProductRoute
   '/trust': typeof TrustRoute
   '/work': typeof WorkRoute
   '/admin/dashboard': typeof AdminDashboardRoute
-  '/admin/inquiries': typeof AdminInquiriesRoute
   '/admin/login': typeof AdminLoginRoute
   '/admin/pages': typeof AdminPagesRoute
   '/admin/queue': typeof AdminQueueRoute
@@ -152,19 +131,16 @@ export interface FileRoutesByFullPath {
   '/admin/': typeof AdminIndexRoute
   '/editor/': typeof EditorIndexRoute
   '/admin/preview/$pageSlug': typeof AdminPreviewPageSlugRoute
-  '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/company': typeof CompanyRoute
   '/demo': typeof DemoRoute
-  '/inquiries': typeof InquiriesRoute
   '/modules': typeof ModulesRoute
   '/product': typeof ProductRoute
   '/trust': typeof TrustRoute
   '/work': typeof WorkRoute
   '/admin/dashboard': typeof AdminDashboardRoute
-  '/admin/inquiries': typeof AdminInquiriesRoute
   '/admin/login': typeof AdminLoginRoute
   '/admin/pages': typeof AdminPagesRoute
   '/admin/queue': typeof AdminQueueRoute
@@ -174,20 +150,17 @@ export interface FileRoutesByTo {
   '/admin': typeof AdminIndexRoute
   '/editor': typeof EditorIndexRoute
   '/admin/preview/$pageSlug': typeof AdminPreviewPageSlugRoute
-  '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/company': typeof CompanyRoute
   '/demo': typeof DemoRoute
-  '/inquiries': typeof InquiriesRoute
   '/modules': typeof ModulesRoute
   '/product': typeof ProductRoute
   '/trust': typeof TrustRoute
   '/work': typeof WorkRoute
   '/admin/dashboard': typeof AdminDashboardRoute
-  '/admin/inquiries': typeof AdminInquiriesRoute
   '/admin/login': typeof AdminLoginRoute
   '/admin/pages': typeof AdminPagesRoute
   '/admin/queue': typeof AdminQueueRoute
@@ -197,7 +170,6 @@ export interface FileRoutesById {
   '/admin/': typeof AdminIndexRoute
   '/editor/': typeof EditorIndexRoute
   '/admin/preview/$pageSlug': typeof AdminPreviewPageSlugRoute
-  '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -205,13 +177,11 @@ export interface FileRouteTypes {
     | '/'
     | '/company'
     | '/demo'
-    | '/inquiries'
     | '/modules'
     | '/product'
     | '/trust'
     | '/work'
     | '/admin/dashboard'
-    | '/admin/inquiries'
     | '/admin/login'
     | '/admin/pages'
     | '/admin/queue'
@@ -221,19 +191,16 @@ export interface FileRouteTypes {
     | '/admin/'
     | '/editor/'
     | '/admin/preview/$pageSlug'
-    | '/lovable/email/transactional/preview'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/company'
     | '/demo'
-    | '/inquiries'
     | '/modules'
     | '/product'
     | '/trust'
     | '/work'
     | '/admin/dashboard'
-    | '/admin/inquiries'
     | '/admin/login'
     | '/admin/pages'
     | '/admin/queue'
@@ -243,19 +210,16 @@ export interface FileRouteTypes {
     | '/admin'
     | '/editor'
     | '/admin/preview/$pageSlug'
-    | '/lovable/email/transactional/preview'
   id:
     | '__root__'
     | '/'
     | '/company'
     | '/demo'
-    | '/inquiries'
     | '/modules'
     | '/product'
     | '/trust'
     | '/work'
     | '/admin/dashboard'
-    | '/admin/inquiries'
     | '/admin/login'
     | '/admin/pages'
     | '/admin/queue'
@@ -265,20 +229,17 @@ export interface FileRouteTypes {
     | '/admin/'
     | '/editor/'
     | '/admin/preview/$pageSlug'
-    | '/lovable/email/transactional/preview'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CompanyRoute: typeof CompanyRoute
   DemoRoute: typeof DemoRoute
-  InquiriesRoute: typeof InquiriesRoute
   ModulesRoute: typeof ModulesRoute
   ProductRoute: typeof ProductRoute
   TrustRoute: typeof TrustRoute
   WorkRoute: typeof WorkRoute
   AdminDashboardRoute: typeof AdminDashboardRoute
-  AdminInquiriesRoute: typeof AdminInquiriesRoute
   AdminLoginRoute: typeof AdminLoginRoute
   AdminPagesRoute: typeof AdminPagesRoute
   AdminQueueRoute: typeof AdminQueueRoute
@@ -288,7 +249,6 @@ export interface RootRouteChildren {
   AdminIndexRoute: typeof AdminIndexRoute
   EditorIndexRoute: typeof EditorIndexRoute
   AdminPreviewPageSlugRoute: typeof AdminPreviewPageSlugRoute
-  LovableEmailTransactionalPreviewRoute: typeof LovableEmailTransactionalPreviewRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -312,13 +272,6 @@ declare module '@tanstack/react-router' {
       path: '/demo'
       fullPath: '/demo'
       preLoaderRoute: typeof DemoRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/inquiries': {
-      id: '/inquiries'
-      path: '/inquiries'
-      fullPath: '/inquiries'
-      preLoaderRoute: typeof InquiriesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/modules': {
@@ -361,13 +314,6 @@ declare module '@tanstack/react-router' {
       path: '/admin/dashboard'
       fullPath: '/admin/dashboard'
       preLoaderRoute: typeof AdminDashboardRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin/inquiries': {
-      id: '/admin/inquiries'
-      path: '/admin/inquiries'
-      fullPath: '/admin/inquiries'
-      preLoaderRoute: typeof AdminInquiriesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/login': {
@@ -426,13 +372,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminPreviewPageSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/lovable/email/transactional/preview': {
-      id: '/lovable/email/transactional/preview'
-      path: '/lovable/email/transactional/preview'
-      fullPath: '/lovable/email/transactional/preview'
-      preLoaderRoute: typeof LovableEmailTransactionalPreviewRouteImport
-      parentRoute: typeof rootRouteImport
-    }
   }
 }
 
@@ -440,13 +379,11 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CompanyRoute: CompanyRoute,
   DemoRoute: DemoRoute,
-  InquiriesRoute: InquiriesRoute,
   ModulesRoute: ModulesRoute,
   ProductRoute: ProductRoute,
   TrustRoute: TrustRoute,
   WorkRoute: WorkRoute,
   AdminDashboardRoute: AdminDashboardRoute,
-  AdminInquiriesRoute: AdminInquiriesRoute,
   AdminLoginRoute: AdminLoginRoute,
   AdminPagesRoute: AdminPagesRoute,
   AdminQueueRoute: AdminQueueRoute,
@@ -456,7 +393,6 @@ const rootRouteChildren: RootRouteChildren = {
   AdminIndexRoute: AdminIndexRoute,
   EditorIndexRoute: EditorIndexRoute,
   AdminPreviewPageSlugRoute: AdminPreviewPageSlugRoute,
-  LovableEmailTransactionalPreviewRoute: LovableEmailTransactionalPreviewRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

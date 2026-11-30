@@ -44,11 +44,6 @@ function AdminHome() {
       to: "/admin/queue" as const,
     },
     {
-      title: "Demo requests",
-      body: "People who asked for a demo from the site.",
-      to: "/admin/inquiries" as const,
-    },
-    {
       title: "Editor",
       body: "Change copy on any page. Saving creates a proposal.",
       to: "/editor" as const,
