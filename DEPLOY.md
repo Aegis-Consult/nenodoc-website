@@ -81,16 +81,20 @@ ssh-keyscan -t ed25519 <ec2-host> 2>/dev/null | ssh-keygen -lf -
 Nothing below needs the repo to be on the server — every file is written
 inline with a `sudo tee` heredoc.
 
-### B1. System packages + Node 20 LTS + PM2
+### B1. System packages + Node 22 LTS + PM2
+
+Supabase's SDK requires native WebSocket, which only exists in Node 22+. Do
+not use Node 20 here — the server builds fine on 20 but every SSR render
+throws `Node.js detected but native WebSocket not found`.
 
 ```bash
 sudo apt update
 sudo apt install -y curl ca-certificates rsync nginx
 
-# Node 20 via NodeSource
-curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash -
+# Node 22 via NodeSource
+curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
 sudo apt install -y nodejs
-node -v   # expect v20.x
+node -v   # expect v22.x
 
 # PM2, globally
 sudo npm install -g pm2
