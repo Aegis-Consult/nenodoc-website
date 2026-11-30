@@ -1,0 +1,149 @@
+name: Deploy to EC2
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Git ref to deploy (branch, tag, or SHA)
+        required: false
+        default: main
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Build and ship
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      # Build-time secrets — these get inlined into the client JS bundle.
+      VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+      VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
+      VITE_SUPABASE_PROJECT_ID: ${{ secrets.VITE_SUPABASE_PROJECT_ID }}
+      # Target the node runtime on the EC2 box, not the default Cloudflare preset.
+      NITRO_PRESET: node-server
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Build
+        run: bun run build
+
+      - name: Prepare SSH
+        env:
+          SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.EC2_SSH_KNOWN_HOSTS }}
+        run: |
+          mkdir -p ~/.ssh
+          umask 077
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+      - name: Compute release timestamp
+        id: ts
+        run: echo "ts=$(date -u +%Y%m%d-%H%M%S)" >> "$GITHUB_OUTPUT"
+
+      - name: Upload release
+        env:
+          EC2_USER: ${{ secrets.EC2_USER }}
+          EC2_HOST: ${{ secrets.EC2_HOST }}
+          TS: ${{ steps.ts.outputs.ts }}
+        run: |
+          SSH="ssh -i $HOME/.ssh/deploy_key -o UserKnownHostsFile=$HOME/.ssh/known_hosts"
+          REMOTE="$EC2_USER@$EC2_HOST"
+          REL="/home/ubuntu/nenodoc-website/releases/$TS"
+
+          $SSH "$REMOTE" "mkdir -p $REL"
+          rsync -az --delete -e "$SSH" .output/              "$REMOTE:$REL/.output/"
+          rsync -az         -e "$SSH" pm2.config.cjs         "$REMOTE:$REL/pm2.config.cjs"
+
+      - name: Activate release
+        env:
+          EC2_USER: ${{ secrets.EC2_USER }}
+          EC2_HOST: ${{ secrets.EC2_HOST }}
+          TS: ${{ steps.ts.outputs.ts }}
+        run: |
+          ssh -i "$HOME/.ssh/deploy_key" \
+              -o UserKnownHostsFile="$HOME/.ssh/known_hosts" \
+              "$EC2_USER@$EC2_HOST" \
+              "TS='$TS' bash -s" <<'REMOTE_SCRIPT'
+          set -euo pipefail
+
+          : "${TS:?missing TS}"
+
+          APP_DIR=/home/ubuntu/nenodoc-website
+          HEALTH_URL=http://127.0.0.1:3001/
+          ENV_FILE="$APP_DIR/.env"
+          KEEP_RELEASES=5
+
+          RELEASE_DIR="$APP_DIR/releases/$TS"
+          CURRENT="$APP_DIR/current"
+          PM2_CONFIG="$CURRENT/pm2.config.cjs"
+
+          [ -d "$RELEASE_DIR/.output" ]       || { echo "activate: $RELEASE_DIR/.output missing" >&2; exit 1; }
+          [ -f "$RELEASE_DIR/pm2.config.cjs" ] || { echo "activate: $RELEASE_DIR/pm2.config.cjs missing" >&2; exit 1; }
+          [ -f "$ENV_FILE" ]                   || { echo "activate: $ENV_FILE missing — create it before deploying" >&2; exit 1; }
+
+          PREVIOUS_TARGET=""
+          if [ -L "$CURRENT" ]; then
+            PREVIOUS_TARGET=$(readlink "$CURRENT")
+          fi
+
+          reload_pm2() {
+            set -a
+            # shellcheck disable=SC1090
+            . "$ENV_FILE"
+            set +a
+            pm2 startOrReload "$PM2_CONFIG" --update-env
+            pm2 save --force >/dev/null
+          }
+
+          echo "activate: pointing current -> releases/$TS"
+          ln -sfn "releases/$TS" "$CURRENT"
+
+          echo "activate: reloading PM2"
+          reload_pm2
+
+          for attempt in 1 2 3 4 5 6 7 8 9 10; do
+            if curl -fsS --max-time 2 "$HEALTH_URL" > /dev/null; then
+              echo "activate: health check ok on attempt $attempt"
+              break
+            fi
+            if [ "$attempt" -eq 10 ]; then
+              echo "activate: health check failed, rolling back" >&2
+              if [ -n "$PREVIOUS_TARGET" ]; then
+                ln -sfn "$PREVIOUS_TARGET" "$CURRENT"
+                reload_pm2 || true
+              fi
+              exit 1
+            fi
+            sleep 1
+          done
+
+          cd "$APP_DIR/releases"
+          # shellcheck disable=SC2012
+          ls -1t | tail -n "+$((KEEP_RELEASES + 1))" | while IFS= read -r stale; do
+            echo "activate: pruning $stale"
+            rm -rf -- "$stale"
+          done
+
+          echo "activate: done"
+          REMOTE_SCRIPT
+
+      - name: Clean up SSH material
+        if: always()
+        run: rm -rf ~/.ssh
