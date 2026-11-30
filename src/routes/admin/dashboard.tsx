@@ -22,7 +22,18 @@ export const Route = createFileRoute("/admin/dashboard")({
   component: Dashboard,
 });
 
-type Block = { id: string; page_slug: string; section: string; field: string; value_en: string; value_fr: string; proposed_en: string | null; proposed_fr: string | null; proposal_state: string; hidden: boolean };
+type Block = {
+  id: string;
+  page_slug: string;
+  section: string;
+  field: string;
+  value_en: string;
+  value_fr: string;
+  proposed_en: string | null;
+  proposed_fr: string | null;
+  proposal_state: string;
+  hidden: boolean;
+};
 
 type Group = {
   id: string;
@@ -44,8 +55,14 @@ const groups: Group[] = [
     id: "served",
     title: "Operational proof line",
     hint: "The records-served line under the figures and at the top of Work.",
-    sources: [{ page: "index", sections: ["served"] }, { page: "work", sections: ["served"] }],
-    previews: [{ label: "Home", path: "/" }, { label: "Work", path: "/work" }],
+    sources: [
+      { page: "index", sections: ["served"] },
+      { page: "work", sections: ["served"] },
+    ],
+    previews: [
+      { label: "Home", path: "/" },
+      { label: "Work", path: "/work" },
+    ],
   },
   {
     id: "company",
@@ -63,7 +80,7 @@ const groups: Group[] = [
   },
 ];
 
-const pages = [...new Set(groups.flatMap(group => group.sources.map(source => source.page)))];
+const pages = [...new Set(groups.flatMap((group) => group.sources.map((source) => source.page)))];
 
 function Dashboard() {
   const fetchBlocks = useServerFn(listBlocks);
@@ -78,27 +95,42 @@ function Dashboard() {
   const frameReady = useRef(false);
 
   const results = useQueries({
-    queries: pages.map(page => ({ queryKey: ["cms-blocks", page], queryFn: () => fetchBlocks({ data: { pageSlug: page } }), retry: false })),
+    queries: pages.map((page) => ({
+      queryKey: ["cms-blocks", page],
+      queryFn: () => fetchBlocks({ data: { pageSlug: page } }),
+      retry: false,
+    })),
   });
-  const blocks = useMemo(() => results.flatMap(result => (result.data ?? []) as unknown as Block[]), [results]);
-  const loading = results.some(result => result.isLoading);
-  const failed = results.find(result => result.isError)?.error as Error | undefined;
+  const blocks = useMemo(
+    () => results.flatMap((result) => (result.data ?? []) as unknown as Block[]),
+    [results],
+  );
+  const loading = results.some((result) => result.isLoading);
+  const failed = results.find((result) => result.isError)?.error as Error | undefined;
 
-  const group = groups.find(item => item.id === groupId)!;
+  const group = groups.find((item) => item.id === groupId)!;
   const groupBlocks = useMemo(
     () =>
-      blocks.filter(block =>
-        group.sources.some(source => source.page === block.page_slug && (source.sections.length === 0 || source.sections.includes(block.section))),
+      blocks.filter((block) =>
+        group.sources.some(
+          (source) =>
+            source.page === block.page_slug &&
+            (source.sections.length === 0 || source.sections.includes(block.section)),
+        ),
       ),
     [blocks, group],
   );
 
   useEffect(() => {
     if (blocks.length === 0) return;
-    setDrafts(current => {
+    setDrafts((current) => {
       const next = { ...current };
       for (const block of blocks) {
-        if (!next[block.id]) next[block.id] = { en: block.proposed_en ?? block.value_en, fr: block.proposed_fr ?? block.value_fr };
+        if (!next[block.id])
+          next[block.id] = {
+            en: block.proposed_en ?? block.value_en,
+            fr: block.proposed_fr ?? block.value_fr,
+          };
       }
       return next;
     });
@@ -116,7 +148,10 @@ function Dashboard() {
 
   const push = useCallback(() => {
     if (!frameReady.current) return;
-    frame.current?.contentWindow?.postMessage({ type: PREVIEW_CONTENT, map: overrideMap }, window.location.origin);
+    frame.current?.contentWindow?.postMessage(
+      { type: PREVIEW_CONTENT, map: overrideMap },
+      window.location.origin,
+    );
   }, [overrideMap]);
 
   useEffect(() => {
@@ -140,7 +175,10 @@ function Dashboard() {
       for (const block of groupBlocks) {
         const draft = drafts[block.id];
         if (!draft) continue;
-        const current = { en: block.proposed_en ?? block.value_en, fr: block.proposed_fr ?? block.value_fr };
+        const current = {
+          en: block.proposed_en ?? block.value_en,
+          fr: block.proposed_fr ?? block.value_fr,
+        };
         if (draft.en === current.en && draft.fr === current.fr) continue;
         await save({ data: { id: block.id, value_en: draft.en, value_fr: draft.fr } });
       }
@@ -164,10 +202,13 @@ function Dashboard() {
 
   return (
     <AdminShell title="Dashboard">
-      <p className="max-w-2xl text-sm text-muted-foreground">Change copy on the left and watch the page on the right. Saving creates a proposal; the public site keeps the approved wording until someone approves it.</p>
+      <p className="max-w-2xl text-sm text-muted-foreground">
+        Change copy on the left and watch the page on the right. Saving creates a proposal; the
+        public site keeps the approved wording until someone approves it.
+      </p>
 
       <div className="mt-6 flex flex-wrap gap-2">
-        {groups.map(item => (
+        {groups.map((item) => (
           <button
             key={item.id}
             onClick={() => selectGroup(item)}
@@ -186,34 +227,66 @@ function Dashboard() {
               {(["EN", "FR"] as const).map((code, index) => (
                 <span key={code} className="flex items-center">
                   {index > 0 && <span className="mx-2 text-border">|</span>}
-                  <button onClick={() => setLang(code)} className={`min-h-11 min-w-11 ${lang === code ? "text-primary" : "text-muted-foreground"}`}>{code}</button>
+                  <button
+                    onClick={() => setLang(code)}
+                    className={`min-h-11 min-w-11 ${lang === code ? "text-primary" : "text-muted-foreground"}`}
+                  >
+                    {code}
+                  </button>
                 </span>
               ))}
             </div>
-            <Button className="min-h-11 lg:h-9" variant="outline" disabled={saving.isPending} onClick={() => saving.mutate()}>
+            <Button
+              className="min-h-11 lg:h-9"
+              variant="outline"
+              disabled={saving.isPending}
+              onClick={() => saving.mutate()}
+            >
               {saving.isPending ? "Saving…" : "Save draft"}
             </Button>
-            <Button asChild variant="ghost" size="sm" className="min-h-11 lg:h-9"><Link to="/admin/queue">Approval queue</Link></Button>
+            <Button asChild variant="ghost" size="sm" className="min-h-11 lg:h-9">
+              <Link to="/admin/queue">Approval queue</Link>
+            </Button>
           </div>
           {message && <p className="mt-3 text-sm text-primary">{message}</p>}
           {failed && <p className="mt-3 text-sm text-secondary">{failed.message}</p>}
 
           <div className="mt-6 space-y-5">
             {loading && <p className="font-mono text-xs text-muted-foreground">Loading copy…</p>}
-            {!loading && groupBlocks.length === 0 && <p className="text-sm text-muted-foreground">No editable copy in this group yet.</p>}
-            {groupBlocks.map(block => {
+            {!loading && groupBlocks.length === 0 && (
+              <p className="text-sm text-muted-foreground">No editable copy in this group yet.</p>
+            )}
+            {groupBlocks.map((block) => {
               const draft = drafts[block.id] ?? { en: "", fr: "" };
               const value = lang === "EN" ? draft.en : draft.fr;
-              const long = block.field === "body" || block.field === "answer" || block.field === "focus_options" || (block.value_en ?? "").length > 90;
-              const set = (next: string) => setDrafts(d => ({ ...d, [block.id]: { ...draft, [lang === "EN" ? "en" : "fr"]: next } }));
+              const long =
+                block.field === "body" ||
+                block.field === "answer" ||
+                block.field === "focus_options" ||
+                (block.value_en ?? "").length > 90;
+              const set = (next: string) =>
+                setDrafts((d) => ({
+                  ...d,
+                  [block.id]: { ...draft, [lang === "EN" ? "en" : "fr"]: next },
+                }));
               return (
                 <Field
                   key={block.id}
                   label={`${block.page_slug === "index" ? "home" : block.page_slug} · ${block.section} · ${label(block.field)}${block.proposal_state === "proposed" ? " · proposed" : ""}`}
                 >
-                  {long
-                    ? <Textarea rows={4} value={value} onChange={event => set(event.target.value)} />
-                    : <Input className="h-12" value={value} onChange={event => set(event.target.value)} />}
+                  {long ? (
+                    <Textarea
+                      rows={4}
+                      value={value}
+                      onChange={(event) => set(event.target.value)}
+                    />
+                  ) : (
+                    <Input
+                      className="h-12"
+                      value={value}
+                      onChange={(event) => set(event.target.value)}
+                    />
+                  )}
                 </Field>
               );
             })}
@@ -222,12 +295,17 @@ function Dashboard() {
 
         <div className="lg:sticky lg:top-6 lg:self-start">
           <div className="flex flex-wrap items-center justify-between gap-2 border border-primary/20 border-b-0 bg-primary/5 px-4 py-2">
-            <p className="font-mono text-xs uppercase tracking-wide text-muted-foreground">Live preview — not published</p>
+            <p className="font-mono text-xs uppercase tracking-wide text-muted-foreground">
+              Live preview — not published
+            </p>
             <div className="flex gap-2">
-              {group.previews.map(preview => (
+              {group.previews.map((preview) => (
                 <button
                   key={preview.path}
-                  onClick={() => { frameReady.current = false; setPreviewPath(preview.path); }}
+                  onClick={() => {
+                    frameReady.current = false;
+                    setPreviewPath(preview.path);
+                  }}
                   className={`min-h-11 px-3 text-xs font-bold lg:min-h-0 lg:py-1 ${preview.path === previewPath ? "text-primary" : "text-muted-foreground"}`}
                 >
                   {preview.label}

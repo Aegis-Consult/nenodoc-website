@@ -11,17 +11,17 @@
 module.exports = {
   apps: [
     {
-      name: 'nenodoc-website',
-      script: '.output/server/index.mjs',
-      cwd: '/home/ubuntu/nenodoc-website/current',
-      exec_mode: 'fork',
+      name: "nenodoc-website",
+      script: ".output/server/index.mjs",
+      cwd: "/home/ubuntu/nenodoc-website/current",
+      exec_mode: "fork",
       instances: 1,
       autorestart: true,
       watch: false,
-      max_memory_restart: '400M',
+      max_memory_restart: "400M",
       time: true,
       env: {
-        NODE_ENV: 'production',
+        NODE_ENV: "production",
       },
     },
   ],

@@ -136,13 +136,13 @@ LOVABLE_API_KEY=xxx
 
 Where to get each value:
 
-| Variable | Source |
-|---|---|
-| `PORT`, `HOST` | you decide — these match the Nginx `proxy_pass` below |
-| `SUPABASE_URL` | Supabase dashboard → Project Settings → API → *Project URL* |
-| `SUPABASE_PUBLISHABLE_KEY` | Supabase dashboard → API keys → **anon / public** (`sb_publishable_…`) |
+| Variable                    | Source                                                                                       |
+| --------------------------- | -------------------------------------------------------------------------------------------- |
+| `PORT`, `HOST`              | you decide — these match the Nginx `proxy_pass` below                                        |
+| `SUPABASE_URL`              | Supabase dashboard → Project Settings → API → _Project URL_                                  |
+| `SUPABASE_PUBLISHABLE_KEY`  | Supabase dashboard → API keys → **anon / public** (`sb_publishable_…`)                       |
 | `SUPABASE_SERVICE_ROLE_KEY` | Supabase dashboard → API keys → **service_role** (⚠ full DB access — keep it off the client) |
-| `LOVABLE_API_KEY` | Lovable project settings → API / integrations |
+| `LOVABLE_API_KEY`           | Lovable project settings → API / integrations                                                |
 
 > These aren't in your local `.env` because Lovable injects them at runtime for
 > the Lovable-hosted copy of the site. Running your own EC2 means you fetch
@@ -209,15 +209,15 @@ sudo certbot --nginx -d YOUR_ACTUAL_DOMAIN
 
 Settings → Secrets and variables → Actions:
 
-| Secret | Value |
-|---|---|
-| `EC2_HOST` | public DNS/IP |
-| `EC2_USER` | `ubuntu` |
-| `EC2_SSH_KEY` | `cat ~/.ssh/nenodoc-deploy` on your laptop |
-| `EC2_SSH_KNOWN_HOSTS` | the three lines from step A3 |
-| `VITE_SUPABASE_URL` | same as `SUPABASE_URL` |
-| `VITE_SUPABASE_PUBLISHABLE_KEY` | same as `SUPABASE_PUBLISHABLE_KEY` |
-| `VITE_SUPABASE_PROJECT_ID` | from your local `.env` |
+| Secret                          | Value                                      |
+| ------------------------------- | ------------------------------------------ |
+| `EC2_HOST`                      | public DNS/IP                              |
+| `EC2_USER`                      | `ubuntu`                                   |
+| `EC2_SSH_KEY`                   | `cat ~/.ssh/nenodoc-deploy` on your laptop |
+| `EC2_SSH_KNOWN_HOSTS`           | the three lines from step A3               |
+| `VITE_SUPABASE_URL`             | same as `SUPABASE_URL`                     |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | same as `SUPABASE_PUBLISHABLE_KEY`         |
+| `VITE_SUPABASE_PROJECT_ID`      | from your local `.env`                     |
 
 Then **Actions → Deploy to EC2 → Run workflow**.
 

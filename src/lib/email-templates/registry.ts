@@ -1,12 +1,12 @@
-import type { ComponentType } from 'react'
+import type { ComponentType } from "react";
 
 export interface TemplateEntry {
-  component: ComponentType<any>
-  subject: string | ((data: Record<string, any>) => string)
-  displayName?: string
-  previewData?: Record<string, any>
+  component: ComponentType<Record<string, unknown>>;
+  subject: string | ((data: Record<string, unknown>) => string);
+  displayName?: string;
+  previewData?: Record<string, unknown>;
   /** Fixed recipient — overrides caller-provided recipientEmail when set. */
-  to?: string
+  to?: string;
 }
 
 /**
@@ -17,10 +17,10 @@ export interface TemplateEntry {
  *   import { template as welcomeTemplate } from './welcome'
  *   // then add to TEMPLATES: 'welcome': welcomeTemplate
  */
-import { template as demoRequest } from './demo-request'
+import { template as demoRequest } from "./demo-request";
 
 export const TEMPLATES: Record<string, TemplateEntry> = {
-  'demo-request': demoRequest,
+  "demo-request": demoRequest,
   // Add templates here as they are created, e.g.:
   // 'welcome': welcomeTemplate,
-}
+};

@@ -10,7 +10,8 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default: "bg-secondary text-secondary-foreground shadow lg:hover:bg-secondary/90",
-        destructive: "bg-destructive text-destructive-foreground shadow-sm lg:hover:bg-destructive/90",
+        destructive:
+          "bg-destructive text-destructive-foreground shadow-sm lg:hover:bg-destructive/90",
         outline:
           "border border-input bg-background shadow-sm lg:hover:bg-accent lg:hover:text-accent-foreground",
         secondary: "bg-secondary text-secondary-foreground shadow-sm lg:hover:bg-secondary/80",

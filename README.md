@@ -1,10 +1,11 @@
-# Nenodoc  website 
+# Nenodoc website
 
 I have uploaded the official Nenodoc brand guidelines and prompt specification.
 
 Build the multi-page marketing website for Nenodoc, a sovereign document-intelligence product from Aegis Consult Ltd in Kigali, Rwanda.
 
 Follow the brand guidelines strictly:
+
 - Brand colors: Primary deep green #025749, coral/orange #D64420, warm paper off-white background (#F8F8F8/paper), dark text. No purple, neon gradients, or dark-mode AI SaaS aesthetics.
 - Typography: Sharp grotesque for UI and headlines, readable serif for answer cards inside the product preview, monospace for sources, dates, and file IDs.
 - Official logo lockup in header and footer; compressed N app icon for favicon, mobile menu, source chips, and approval badges. Respect exclusion zones.
